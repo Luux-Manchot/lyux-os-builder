@@ -17,6 +17,18 @@ SERVER_IP="${SERVER_IP:-127.0.0.1}"
 
 HOSTNAME_STR="$(hostname 2>/dev/null || echo 'lyux-server')"
 
+# Vérifie l'état des services Docker / LyuX
+if docker info >/dev/null 2>&1; then
+    RUNNING_COUNT="$(docker ps -q 2>/dev/null | wc -l | tr -d '[:space:]')"
+    if [ "${RUNNING_COUNT:-0}" -gt 0 ]; then
+        SERVICES_STATUS="OK (${RUNNING_COUNT} conteneurs actifs)"
+    else
+        SERVICES_STATUS="ERREUR (aucun conteneur actif - voir: journalctl -u lyux-server-firstboot)"
+    fi
+else
+    SERVICES_STATUS="ERREUR (Docker non demarre)"
+fi
+
 cat << EOF > /etc/issue
 ========================================================================
   LyuX Server — ${HOSTNAME_STR} (Debian 13)
@@ -24,6 +36,7 @@ cat << EOF > /etc/issue
 
   Adresse IP du serveur   : ${SERVER_IP}
   Interface Web / Setup   : http://${SERVER_IP}:8087
+  Etat des services       : ${SERVICES_STATUS}
 
 ========================================================================
 
