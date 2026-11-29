@@ -50,22 +50,10 @@ else
     xorriso -osirrox on -indev "$ORIG_ISO" -extract / "$WORK_DIR/iso_root" >/dev/null
 fi
 
-# 3. Injection du Preseed Serveur (autonome, sans variables VirtualBox)
+# 3. Injection du Preseed Serveur (autonome, sans variables VirtualBox ni mot de passe généré)
 echo "⚙️ 3. Injection du preseed serveur..."
 cp "$PRESEED_SOURCE" "$WORK_DIR/iso_root/preseed.cfg"
 sed -i 's/\r$//' "$WORK_DIR/iso_root/preseed.cfg"
-
-if [ -z "${LYUX_SERVER_ADMIN_PASSWORD:-}" ]; then
-    LYUX_SERVER_ADMIN_PASSWORD=""
-    password_chars='A-Za-z0-9!@#'
-    password_len=${#password_chars}
-    for ((i = 0; i < 16; i++)); do
-        random_byte="$(od -An -N1 -tu1 /dev/urandom | tr -d '[:space:]')"
-        LYUX_SERVER_ADMIN_PASSWORD+="${password_chars:random_byte % password_len:1}"
-    done
-fi
-sed -i "s|@@LYUX_SERVER_ADMIN_PASSWORD@@|$LYUX_SERVER_ADMIN_PASSWORD|g" "$WORK_DIR/iso_root/preseed.cfg"
-echo "⚠️  Mot de passe système SSH/Console (lyux-admin) : $LYUX_SERVER_ADMIN_PASSWORD"
 
 LYUX_APT_PROXY="${LYUX_APT_PROXY:-}"
 sed -i "s|@@LYUX_APT_PROXY@@|$LYUX_APT_PROXY|g" "$WORK_DIR/iso_root/preseed.cfg"
