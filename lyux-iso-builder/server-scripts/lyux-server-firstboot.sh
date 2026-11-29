@@ -19,9 +19,8 @@ if [ ! -f "$INFRA_DIR/.env" ]; then
     fi
 fi
 
-if ! grep -q '^LYUX_FRESH_INSTALL=' "$INFRA_DIR/.env"; then
-    echo "LYUX_FRESH_INSTALL=true" >> "$INFRA_DIR/.env"
-fi
+sed -i '/^LYUX_FRESH_INSTALL=/d' "$INFRA_DIR/.env"
+echo "LYUX_FRESH_INSTALL=true" >> "$INFRA_DIR/.env"
 
 if ! grep -q '^LYUX_AUTH_SECRET=' "$INFRA_DIR/.env" || grep -q '^LYUX_AUTH_SECRET=$' "$INFRA_DIR/.env"; then
     SECRET="$(openssl rand -hex 32 2>/dev/null || cat /proc/sys/kernel/random/uuid)"
