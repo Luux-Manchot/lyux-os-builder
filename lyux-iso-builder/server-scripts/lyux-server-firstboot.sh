@@ -13,17 +13,20 @@ mkdir -p /var/lib/lyux
 # Toujours mettre à jour la bannière /etc/issue en sortie (même en cas d'erreur)
 trap '/usr/local/bin/lyux-update-issue.sh || true' EXIT
 
-# Attendre que le démon Docker soit prêt (max 30s)
+# Attendre qu'une IP réseau globale et le DNS soient prêts (max 30s)
 for _ in $(seq 1 30); do
-    if docker info >/dev/null 2>&1; then
+    if [ -n "$(ip -4 -o addr show scope global 2>/dev/null | head -n1 || true)" ] && getent hosts ghcr.io >/dev/null 2>&1; then
         break
     fi
     sleep 1
 done
 
-# Attendre qu'une IP réseau globale soit disponible (max 20s)
-for _ in $(seq 1 20); do
-    if [ -n "$(ip -4 -o addr show scope global 2>/dev/null | head -n1 || true)" ]; then
+# Redémarre Docker une fois le réseau/DNS prêt pour éviter le fallback DNS [::1]:53
+systemctl restart docker >/dev/null 2>&1 || systemctl start docker >/dev/null 2>&1 || true
+
+# Attendre que le démon Docker réponde (max 30s)
+for _ in $(seq 1 30); do
+    if docker info >/dev/null 2>&1; then
         break
     fi
     sleep 1
