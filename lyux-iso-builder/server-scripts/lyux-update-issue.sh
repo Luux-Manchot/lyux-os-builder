@@ -17,8 +17,6 @@ cat << EOF > /etc/issue
 
   Adresse IP du serveur   : ${SERVER_IP}
   Interface Web / Setup   : http://${SERVER_IP}:8087
-  Console Système Cockpit : https://${SERVER_IP}:9090
-  Connexion SSH directe   : ssh lyux-admin@${SERVER_IP}
 
 ========================================================================
 

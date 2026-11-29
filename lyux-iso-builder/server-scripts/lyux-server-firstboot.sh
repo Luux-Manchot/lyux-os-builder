@@ -38,9 +38,19 @@ fi
 
 cd "$INFRA_DIR"
 if docker compose version >/dev/null 2>&1; then
-    docker compose up -d --build
+    if [ -f "docker-compose.ghcr.yml" ]; then
+        docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull || true
+        docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+    else
+        docker compose up -d --build
+    fi
 elif command -v docker-compose >/dev/null 2>&1; then
-    docker-compose up -d --build
+    if [ -f "docker-compose.ghcr.yml" ]; then
+        docker-compose -f docker-compose.yml -f docker-compose.ghcr.yml pull || true
+        docker-compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+    else
+        docker-compose up -d --build
+    fi
 fi
 
 /usr/local/bin/lyux-update-issue.sh || true
