@@ -136,14 +136,22 @@ menuentry 'Installer LyuX Client OS (Automatique)' {
 EOF
 fi
 
-# 6. Recompilation de l'image ISO avec xorriso
+# 6. Recompilation de l'image ISO avec xorriso (hybride CD/DVD + clé USB)
 echo "📀 Recompilation de l'image ISO bootable finale..."
 if command -v xorriso >/dev/null 2>&1; then
+    ISOHDPFX_ARG=()
+    for mbr_candidate in /usr/lib/ISOLINUX/isohdpfx.bin /usr/share/syslinux/isohdpfx.bin; do
+        if [ -f "$mbr_candidate" ]; then
+            ISOHDPFX_ARG=(-isohybrid-mbr "$mbr_candidate")
+            break
+        fi
+    done
     xorriso -as mkisofs \
         -r -V "LYUX_CLIENT" \
         -J -l -b isolinux/isolinux.bin \
         -c isolinux/boot.cat \
         -no-emul-boot -boot-load-size 4 -boot-info-table \
+        "${ISOHDPFX_ARG[@]}" \
         -eltorito-alt-boot \
         -e boot/grub/efi.img \
         -no-emul-boot -isohybrid-gpt-basdat \

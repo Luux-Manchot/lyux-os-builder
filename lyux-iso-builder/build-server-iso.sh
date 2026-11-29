@@ -122,13 +122,22 @@ menuentry 'Installer LyuX Server (Automatique)' {
 EOF
 fi
 
-# 6. Recompilation de l'ISO Hybride UEFI/BIOS
+# 6. Recompilation de l'ISO Hybride UEFI/BIOS (bootable CD/DVD + clé USB)
 echo "📀 6. Recompilation de l'image ISO bootable finale..."
+ISOHDPFX_ARG=()
+for mbr_candidate in /usr/lib/ISOLINUX/isohdpfx.bin /usr/share/syslinux/isohdpfx.bin; do
+    if [ -f "$mbr_candidate" ]; then
+        ISOHDPFX_ARG=(-isohybrid-mbr "$mbr_candidate")
+        break
+    fi
+done
+
 xorriso -as mkisofs \
     -r -V "LYUX_SERVER" \
     -J -l -b isolinux/isolinux.bin \
     -c isolinux/boot.cat \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
+    "${ISOHDPFX_ARG[@]}" \
     -eltorito-alt-boot \
     -e boot/grub/efi.img \
     -no-emul-boot -isohybrid-gpt-basdat \
