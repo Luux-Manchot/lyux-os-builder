@@ -1,0 +1,20 @@
+[Unit]
+Description=LyuX Server - Assistant interactif de creation du compte admin systeme
+After=network-online.target
+Wants=network-online.target
+Before=getty@tty1.service
+ConditionPathExists=!/var/lib/lyux/admin-created.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/lyux-firstboot-wizard.sh
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

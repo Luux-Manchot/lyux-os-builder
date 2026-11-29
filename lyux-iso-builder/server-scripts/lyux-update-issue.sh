@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Détecte l'adresse IPv4 principale non-loopback du serveur
-SERVER_IP="$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1 || true)"
+# Détecte l'adresse IPv4 principale non-loopback du serveur (attend jusqu'à 10s si DHCP en cours)
+SERVER_IP=""
+for _ in $(seq 1 10); do
+    SERVER_IP="$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1 || true)"
+    if [ -n "$SERVER_IP" ]; then
+        break
+    fi
+    sleep 1
+done
 if [ -z "$SERVER_IP" ]; then
     SERVER_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
 fi
