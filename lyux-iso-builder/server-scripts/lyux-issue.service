@@ -1,0 +1,12 @@
+[Unit]
+Description=LyuX Server — Mise a jour de la banniere IP (/etc/issue)
+After=network-online.target
+Wants=network-online.target
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/lyux-update-issue.sh
+
+[Install]
+WantedBy=multi-user.target
