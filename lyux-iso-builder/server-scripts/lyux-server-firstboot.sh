@@ -29,8 +29,8 @@ if ! grep -q '^LYUX_AUTH_SECRET=' "$INFRA_DIR/.env" || grep -q '^LYUX_AUTH_SECRE
     echo "LYUX_AUTH_SECRET=${SECRET}" >> "$INFRA_DIR/.env"
 fi
 
-# Génère automatiquement les mots de passe techniques internes si vides dans .env
-for var in GLPI_DB_ROOT_PASSWORD GLPI_DB_PASSWORD BOR_DB_PASSWORD LDAP_ADMIN_PASSWORD LAM_ADMIN_PASSWORD; do
+# Génère automatiquement les mots de passe/tokens techniques internes si vides dans .env
+for var in GLPI_DB_ROOT_PASSWORD GLPI_DB_PASSWORD BOR_DB_PASSWORD LDAP_ADMIN_PASSWORD LAM_ADMIN_PASSWORD GLPI_USER_TOKEN; do
     if ! grep -q "^${var}=" "$INFRA_DIR/.env" || grep -q "^${var}=$" "$INFRA_DIR/.env"; then
         GEN_PASS="$(openssl rand -hex 16 2>/dev/null || cat /proc/sys/kernel/random/uuid | tr -d '-')"
         sed -i "/^${var}=/d" "$INFRA_DIR/.env"
