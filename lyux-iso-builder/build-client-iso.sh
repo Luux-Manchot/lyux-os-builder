@@ -49,11 +49,14 @@ ORIG_ISO="${LYUX_DEBIAN_ISO:-/var/tmp/debian-netinst-13.8.0.iso}"
 if [ ! -f "$ORIG_ISO" ]; then
     echo "⬇️ Téléchargement de $DEBIAN_ISO_URL ..."
     curl -fL -o "$ORIG_ISO" "$DEBIAN_ISO_URL"
+fi
+if [ ! -f "${ORIG_ISO}.SHA256SUMS" ] || [ ! -f "${ORIG_ISO}.SHA256SUMS.sign" ]; then
     curl -fL -o "${ORIG_ISO}.SHA256SUMS" "$DEBIAN_SUMS_URL"
     curl -fL -o "${ORIG_ISO}.SHA256SUMS.sign" "$DEBIAN_SUMS_SIG_URL"
-    gpgv --keyring /usr/share/keyrings/debian-role-keys.gpg "${ORIG_ISO}.SHA256SUMS.sign" "${ORIG_ISO}.SHA256SUMS"
-    (cd "$(dirname "$ORIG_ISO")" && grep -F "$(basename "$ORIG_ISO")" "${ORIG_ISO}.SHA256SUMS" | sha256sum -c -)
 fi
+gpgv --keyring /usr/share/keyrings/debian-role-keys.gpg "${ORIG_ISO}.SHA256SUMS.sign" "${ORIG_ISO}.SHA256SUMS"
+(cd "$(dirname "$ORIG_ISO")" && grep -F "$(basename "$ORIG_ISO")" "${ORIG_ISO}.SHA256SUMS" | sha256sum -c -)
+ORIG_ISO_SHA256="$(sha256sum "$ORIG_ISO" | awk '{print $1}')"
 
 # 2. Extraction du contenu de l'ISO
 echo "📦 Extraction du contenu de l'ISO..."
@@ -121,17 +124,42 @@ mkdir -p "$PROFILE_PAYLOAD"
 cp -r "$REPO_ROOT/os-builder/lyux-desktop-profile/." "$PROFILE_PAYLOAD/"
 mkdir -p "$PROFILE_PAYLOAD/themes"
 declare -A THEME_PINS=(
-    ["Orchis-kde"]="${LYUX_PIN_ORCHIS:-main}"
-    ["WhiteSur-kde"]="${LYUX_PIN_WHITESUR:-main}"
-    ["Tela-circle-icon-theme"]="${LYUX_PIN_TELA:-main}"
+    ["Orchis-kde"]="${LYUX_PIN_ORCHIS:-}"
+    ["WhiteSur-kde"]="${LYUX_PIN_WHITESUR:-}"
+    ["Tela-circle-icon-theme"]="${LYUX_PIN_TELA:-}"
 )
 for theme in Orchis-kde WhiteSur-kde Tela-circle-icon-theme; do
     pin="${THEME_PINS[$theme]}"
+    if [[ ! "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+        echo "❌ Pin SHA-1 complet (40 hex) obligatoire pour $theme (reçu: '$pin')." >&2
+        exit 1
+    fi
     echo "   ⬇️  $theme (pin: $pin)..."
-    git clone "https://github.com/vinceliuice/${theme}.git" "$PROFILE_PAYLOAD/themes/$theme"
-    git -C "$PROFILE_PAYLOAD/themes/$theme" checkout --detach "$pin"
+    git init "$PROFILE_PAYLOAD/themes/$theme" >/dev/null
+    git -C "$PROFILE_PAYLOAD/themes/$theme" remote add origin "https://github.com/vinceliuice/${theme}.git"
+    git -C "$PROFILE_PAYLOAD/themes/$theme" fetch --depth 1 origin "$pin"
+    git -C "$PROFILE_PAYLOAD/themes/$theme" checkout --detach FETCH_HEAD
+    actual_sha="$(git -C "$PROFILE_PAYLOAD/themes/$theme" rev-parse HEAD)"
+    if [ "$actual_sha" != "$pin" ]; then
+        echo "❌ SHA inattendu pour $theme ($actual_sha != $pin)" >&2
+        exit 1
+    fi
     rm -rf "$PROFILE_PAYLOAD/themes/$theme/.git"
 done
+python3 - "$WORK_DIR/iso_root/lyux-payload/build-manifest.json" "$DEBIAN_ISO_URL" "$ORIG_ISO_SHA256" "${THEME_PINS[Orchis-kde]}" "${THEME_PINS[WhiteSur-kde]}" "${THEME_PINS[Tela-circle-icon-theme]}" << 'PYEOF'
+import json, sys
+from pathlib import Path
+out, iso_url, iso_sha, p_orchis, p_ws, p_tela = sys.argv[1:7]
+Path(out).write_text(json.dumps({
+    "debian_iso_url": iso_url,
+    "debian_iso_sha256": iso_sha,
+    "theme_pins": {
+        "Orchis-kde": p_orchis,
+        "WhiteSur-kde": p_ws,
+        "Tela-circle-icon-theme": p_tela,
+    },
+}, indent=2) + "\n", encoding="utf-8")
+PYEOF
 find "$WORK_DIR/iso_root/lyux-payload" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.service' -o -name '*.timer' \) -exec sed -i 's/\r$//' {} +
 find "$WORK_DIR/iso_root/lyux-payload" -type f -name '*.sh' -exec chmod +x {} +
 

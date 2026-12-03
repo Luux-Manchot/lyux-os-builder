@@ -50,7 +50,7 @@
   loop_control:
     label: "{{ item.name }}"
 
-- name: "Copie des fichiers requirements.txt"
+- name: "Copie des fichiers requirements.txt (si présents)"
   ansible.builtin.copy:
     src: "{{ lyux_apps_src }}/{{ item.name }}/requirements.txt"
     dest: "{{ lyux_apps_install_dir }}/{{ item.name }}/requirements.txt"
@@ -60,7 +60,7 @@
   loop: "{{ lyux_apps | selectattr('deploy') | list }}"
   loop_control:
     label: "{{ item.name }}"
-  ignore_errors: true
+  when: (lyux_apps_src ~ '/' ~ item.name ~ '/requirements.txt') is file
 
 - name: "Installation des lanceurs Bureau"
   ansible.builtin.copy:

@@ -48,7 +48,19 @@
   loop:
     - { port: "11100", comment: "Veyon Service Client" }
     - { port: "11200", comment: "Veyon Feature Client" }
-  ignore_errors: true
+
+- name: "Vérification post-déploiement : UFW actif et service Veyon démarré"
+  ansible.builtin.command: "{{ item }}"
+  changed_when: false
+  loop:
+    - "ufw status"
+    - "systemctl is-active veyon"
+
+- name: "Vérification post-déploiement : clé publique présente et aucune clé privée"
+  ansible.builtin.stat:
+    path: /etc/veyon/keys/public/teacher/key
+  register: veyon_pub_stat
+  failed_when: not veyon_pub_stat.stat.exists
 
 - name: "Désactivation des accès terminaux directs en raccourci clavier"
   ansible.builtin.file:

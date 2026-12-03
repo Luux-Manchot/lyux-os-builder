@@ -95,6 +95,15 @@ if xorriso -osirrox on -indev "$ISO" -extract /lyux-payload "$TMP_DIR/payload" 2
         echo "  ✅ Aucune clé privée dans /lyux-payload"
     fi
 fi
+
+echo "--- Chiffrement au repos (LUKS) ---"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! grep -qF "enableLuksAutomatedPartitioning: true" "$SCRIPT_DIR/calamares/modules/partition.conf"; then
+    echo "  ❌ Chiffrement LUKS désactivé dans Calamares (partition.conf)"
+    FAIL=1
+else
+    echo "  ✅ LUKS activé dans Calamares (partition.conf)"
+fi
 if grep -qF 'install-desktop-profile.sh' "$TMP_DIR/preseed.cfg"; then
     echo "  ❌ late_command tente d'appliquer le profil graphique pendant Debian Installer"
     FAIL=1

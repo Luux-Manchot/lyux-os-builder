@@ -48,3 +48,9 @@
     dest: /etc/xdg/autostart/lyux-welcome.desktop
     remote_src: yes
     mode: '0644'
+
+- name: "Vérification post-déploiement : lanceur LyuX Welcome présent"
+  ansible.builtin.stat:
+    path: /etc/xdg/autostart/lyux-welcome.desktop
+  register: welcome_autostart_stat
+  failed_when: not welcome_autostart_stat.stat.exists
