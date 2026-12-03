@@ -17,7 +17,18 @@ if (-not (Test-Path $IsoPath)) {
     Write-Host "[*] Telechargement de l'ISO Debian 13 Netinst (~600 Mo)..." -ForegroundColor Yellow
     Write-Host "    Source : $IsoUrl" -ForegroundColor Gray
     Invoke-WebRequest -Uri $IsoUrl -OutFile $IsoPath
-    Write-Host "[+] Telechargement termine !" -ForegroundColor Green
+    $SumsUrl = "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS"
+    $SumsPath = "$IsoPath.SHA256SUMS"
+    Invoke-WebRequest -Uri $SumsUrl -OutFile $SumsPath
+    $expectedLine = Get-Content $SumsPath | Where-Object { $_ -match [regex]::Escape("debian-13.8.0-amd64-netinst.iso") } | Select-Object -First 1
+    if (-not $expectedLine) { throw "Empreinte SHA-256 introuvable dans SHA256SUMS" }
+    $expectedHash = ($expectedLine -split '\s+')[0].ToUpperInvariant()
+    $actualHash = (Get-FileHash -Path $IsoPath -Algorithm SHA256).Hash.ToUpperInvariant()
+    if ($actualHash -ne $expectedHash) {
+        Remove-Item -Force $IsoPath -ErrorAction SilentlyContinue
+        throw "Empreinte SHA-256 invalide pour l'ISO Debian ($actualHash != $expectedHash)"
+    }
+    Write-Host "[+] Telechargement et verification SHA-256 termines !" -ForegroundColor Green
 } else {
     Write-Host "[i] L'ISO Debian 13 est deja presente : $IsoPath" -ForegroundColor Green
 }

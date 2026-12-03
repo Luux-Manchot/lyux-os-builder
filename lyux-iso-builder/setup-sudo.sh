@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-echo "lyux-admin ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/lyux-admin-nopasswd
-chmod 0440 /etc/sudoers.d/lyux-admin-nopasswd
+# Aucun NOPASSWD: ALL global pour lyux-admin dès l'ISO : sudo requiert une authentification effective.
+rm -f /etc/sudoers.d/lyux-admin-nopasswd

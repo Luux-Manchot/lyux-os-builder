@@ -70,3 +70,12 @@ ansible-playbook -i inventory/hosts.yml playbooks/site.yml --tags base
 ```bash
 ansible-pull -U https://git.lyux.lan/lyux/lyux-ansible.git -i localhost, playbooks/enroll.yml --extra-vars "lyux_room=salle_b204"
 ```
+
+---
+
+## 🔐 Sécurité & Secrets (Vault / SSH / Veyon)
+
+- `host_key_checking = True` et `become_ask_pass = True` sont imposés dans `ansible.cfg`.
+- Distribuer le `known_hosts` hors bande (ou via `-o UserKnownHostsFile=...`) et protéger la clé SSH d'administration par passphrase + `ssh-agent`.
+- Exécuter les playbooks avec `--ask-become-pass` (ou un secret sudo stocké dans Ansible Vault).
+- La clé privée Veyon enseignant (`veyon_teacher_private_key`) ne doit **jamais** être suivie en Git : la définir dans un fichier chiffré `ansible-vault` (voir `inventory/group_vars/all.yml.example`).

@@ -19,7 +19,7 @@ SessionManagementScreen {
     property string lastUserName
     property bool loginScreenUiVisible: false
     property bool passwordFieldOutlined: true
-    property bool hidePasswordRevealIcon: false
+    property bool hidePasswordRevealIcon: true
     property int visibleBoundary: mapFromItem(loginButton, 0, 0).y
     onHeightChanged: visibleBoundary = mapFromItem(loginButton, 0, 0).y + loginButton.height + Kirigami.Units.smallSpacing
 
@@ -89,19 +89,12 @@ SessionManagementScreen {
             font.family: "Inter"
             placeholderText: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Password")
             focus: !showUsernamePrompt || lastUserName
-            echoMode: showPassword ? TextInput.Normal : TextInput.Password
+            echoMode: TextInput.Password
             onAccepted: startLogin()
             passwordCharacter: "●"
             color: "#ffffff"
             leftPadding: 16
-            rightPadding: 44
-
-            property bool showPassword: false
-
-            Shortcut {
-                sequences: ["Ctrl+H", "Alt+P"]
-                onActivated: passwordBox.showPassword = !passwordBox.showPassword
-            }
+            rightPadding: 16
 
             Keys.onEscapePressed: {
                 mainStack.currentItem.forceActiveFocus();
@@ -138,6 +131,8 @@ SessionManagementScreen {
 
         Item {
             id: eyeButton
+            visible: !root.hidePasswordRevealIcon
+            enabled: !root.hidePasswordRevealIcon
             z: 99
             anchors.right: parent.right
             anchors.rightMargin: 8
@@ -155,21 +150,16 @@ SessionManagementScreen {
                 anchors.centerIn: parent
                 width: 20
                 height: 20
-                source: passwordBox.showPassword ? "assets/eye-off.svg" : "assets/eye.svg"
-                opacity: passwordBox.text.length > 0 ? (eyeMouseArea.containsMouse ? 1.0 : 0.8) : 0.35
+                source: "assets/eye.svg"
+                opacity: 0.35
                 smooth: true
             }
 
             MouseArea {
                 id: eyeMouseArea
                 anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                preventStealing: true
-                onClicked: {
-                    console.log("DEBUG_SDDM: eyeMouseArea clicked! Old showPassword=" + passwordBox.showPassword);
-                    passwordBox.showPassword = !passwordBox.showPassword;
-                }
+                hoverEnabled: false
+                enabled: !root.hidePasswordRevealIcon
             }
         }
     }

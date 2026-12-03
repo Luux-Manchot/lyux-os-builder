@@ -48,4 +48,3 @@
     dest: /etc/xdg/autostart/lyux-welcome.desktop
     remote_src: yes
     mode: '0644'
-  ignore_errors: yes

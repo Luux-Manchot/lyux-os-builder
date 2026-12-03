@@ -43,10 +43,16 @@ for preseed_token in 'netcfg/enable boolean true' 'netcfg/choose_interface selec
 # LYUX_DEBIAN_ISO permet de fournir une image locale déjà validée.
 # Ne pas réutiliser l'ancien os-builder/lyux-lab-vm/iso/debian-netinst.iso (Debian 12).
 DEBIAN_ISO_URL="https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso"
+DEBIAN_SUMS_URL="https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS"
+DEBIAN_SUMS_SIG_URL="https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS.sign"
 ORIG_ISO="${LYUX_DEBIAN_ISO:-/var/tmp/debian-netinst-13.8.0.iso}"
 if [ ! -f "$ORIG_ISO" ]; then
     echo "⬇️ Téléchargement de $DEBIAN_ISO_URL ..."
     curl -fL -o "$ORIG_ISO" "$DEBIAN_ISO_URL"
+    curl -fL -o "${ORIG_ISO}.SHA256SUMS" "$DEBIAN_SUMS_URL"
+    curl -fL -o "${ORIG_ISO}.SHA256SUMS.sign" "$DEBIAN_SUMS_SIG_URL"
+    gpgv --keyring /usr/share/keyrings/debian-role-keys.gpg "${ORIG_ISO}.SHA256SUMS.sign" "${ORIG_ISO}.SHA256SUMS"
+    (cd "$(dirname "$ORIG_ISO")" && grep -F "$(basename "$ORIG_ISO")" "${ORIG_ISO}.SHA256SUMS" | sha256sum -c -)
 fi
 
 # 2. Extraction du contenu de l'ISO
@@ -75,12 +81,27 @@ if [ -z "${LYUX_ADMIN_PASSWORD:-}" ]; then
         LYUX_ADMIN_PASSWORD+="${password_chars:random_byte % password_len:1}"
     done
 fi
-sed -i "s|@@LYUX_ADMIN_PASSWORD@@|$LYUX_ADMIN_PASSWORD|g" "$WORK_DIR/iso_root/preseed.cfg"
-echo "⚠️  Mot de passe admin temporaire (à changer au 1er boot) : $LYUX_ADMIN_PASSWORD"
+SECRET_FILE="$WORK_DIR/admin-bootstrap.secret"
+umask 077
+printf '%s\n' "$LYUX_ADMIN_PASSWORD" > "$SECRET_FILE"
+chmod 600 "$SECRET_FILE"
 
 # Proxy apt de l'établissement, optionnel (ex: http://192.168.10.1:3142).
 LYUX_APT_PROXY="${LYUX_APT_PROXY:-}"
-sed -i "s|@@LYUX_APT_PROXY@@|$LYUX_APT_PROXY|g" "$WORK_DIR/iso_root/preseed.cfg"
+
+python3 - "$WORK_DIR/iso_root/preseed.cfg" "$LYUX_ADMIN_PASSWORD" "$LYUX_APT_PROXY" << 'PYEOF'
+import sys
+from pathlib import Path
+
+cfg_path, admin_pw, apt_proxy = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+for val in (admin_pw, apt_proxy):
+    if any(c in val for c in ("\n", "\r", "\x00")):
+        raise SystemExit("Erreur: caractère de contrôle interdit dans le preseed")
+content = cfg_path.read_text(encoding="utf-8")
+content = content.replace("@@LYUX_ADMIN_PASSWORD@@", admin_pw)
+content = content.replace("@@LYUX_APT_PROXY@@", apt_proxy)
+cfg_path.write_text(content, encoding="utf-8")
+PYEOF
 
 # 4. Embarquement des payloads applicatifs LyuX
 echo "🐧 Embarquement des applications client (LyuX Enrollment & Welcome)..."
@@ -99,9 +120,16 @@ echo "🎨 Embarquement du profil graphique LyuX (SDDM/KDE/lockscreen/Kickoff)..
 mkdir -p "$PROFILE_PAYLOAD"
 cp -r "$REPO_ROOT/os-builder/lyux-desktop-profile/." "$PROFILE_PAYLOAD/"
 mkdir -p "$PROFILE_PAYLOAD/themes"
+declare -A THEME_PINS=(
+    ["Orchis-kde"]="${LYUX_PIN_ORCHIS:-main}"
+    ["WhiteSur-kde"]="${LYUX_PIN_WHITESUR:-main}"
+    ["Tela-circle-icon-theme"]="${LYUX_PIN_TELA:-main}"
+)
 for theme in Orchis-kde WhiteSur-kde Tela-circle-icon-theme; do
-    echo "   ⬇️  $theme..."
-    git clone --depth 1 "https://github.com/vinceliuice/${theme}.git" "$PROFILE_PAYLOAD/themes/$theme"
+    pin="${THEME_PINS[$theme]}"
+    echo "   ⬇️  $theme (pin: $pin)..."
+    git clone "https://github.com/vinceliuice/${theme}.git" "$PROFILE_PAYLOAD/themes/$theme"
+    git -C "$PROFILE_PAYLOAD/themes/$theme" checkout --detach "$pin"
     rm -rf "$PROFILE_PAYLOAD/themes/$theme/.git"
 done
 find "$WORK_DIR/iso_root/lyux-payload" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.service' -o -name '*.timer' \) -exec sed -i 's/\r$//' {} +

@@ -2,7 +2,7 @@
 # Variables globales pour tous les postes du lycée
 lyux_server_ip: "192.168.100.10"
 lyux_server_name: "serveur.lyux.lan"
-lyux_ldap_uri: "ldap://192.168.100.10"
+lyux_ldap_uri: "ldaps://192.168.100.10"
 lyux_ldap_base: "dc=lyux,dc=lan"
 lyux_samba_share_homes: "//192.168.100.10/homes"
 lyux_samba_share_classes: "//192.168.100.10/classes"

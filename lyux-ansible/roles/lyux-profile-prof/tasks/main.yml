@@ -92,7 +92,6 @@
   loop:
     - { port: "11400", comment: "Veyon Demo Server" }
     - { port: "11100", comment: "Veyon Service Probe" }
-  ignore_errors: true
 
 - name: "Création des dossiers Bureau dans le squelette utilisateur"
   ansible.builtin.file:

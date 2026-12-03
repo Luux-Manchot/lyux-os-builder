@@ -83,6 +83,18 @@ for secret in LyuxDeploy2026 LyuX@2026 '192.168.10.' '192.168.100.' '@@LYUX_ADMI
         echo "  ✅ Absent : $secret"
     fi
 done
+if grep -qE 'BEGIN .*PRIVATE KEY|ssh-(rsa|ed25519|ecdsa)' "$TMP_DIR/preseed.cfg"; then
+    echo "  ❌ Clé privée ou clé SSH détectée dans le preseed"
+    FAIL=1
+fi
+if xorriso -osirrox on -indev "$ISO" -extract /lyux-payload "$TMP_DIR/payload" 2>/dev/null; then
+    if grep -rnE 'BEGIN .*PRIVATE KEY' "$TMP_DIR/payload" >/dev/null 2>&1; then
+        echo "  ❌ Clé privée détectée dans /lyux-payload"
+        FAIL=1
+    else
+        echo "  ✅ Aucune clé privée dans /lyux-payload"
+    fi
+fi
 if grep -qF 'install-desktop-profile.sh' "$TMP_DIR/preseed.cfg"; then
     echo "  ❌ late_command tente d'appliquer le profil graphique pendant Debian Installer"
     FAIL=1

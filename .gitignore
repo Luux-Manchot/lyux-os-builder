@@ -12,5 +12,15 @@ __pycache__/
 .pytest_cache/
 
 # Clés privées Veyon (jamais suivies en Git)
+keys/private/
+*.priv
+*.priv.pem
+*private*key*
 lyux-ansible/configs/veyon/keys/private/
 lyux-ansible/roles/*/files/keys/private/
+
+# Artefacts VM et secrets générés (jamais suivis en Git)
+VM/
+*.sav
+Unattended-*-preseed.cfg
+*.secret

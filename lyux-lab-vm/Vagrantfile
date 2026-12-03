@@ -14,11 +14,11 @@ Vagrant.configure("2") do |config|
     srv.vm.hostname = "serveur.lyux.lan"
     srv.vm.network "private_network", ip: "192.168.100.10"
     
-    # Redirection ports web pour tests depuis l'hôte
-    srv.vm.network "forwarded_port", guest: 80, host: 8088
-    srv.vm.network "forwarded_port", guest: 8080, host: 8880
-    srv.vm.network "forwarded_port", guest: 8000, host: 8000
-    srv.vm.network "forwarded_port", guest: 3001, host: 3001
+    # Redirection ports web pour tests depuis l'hôte (loopback uniquement)
+    srv.vm.network "forwarded_port", guest: 80, host: 8088, host_ip: "127.0.0.1"
+    srv.vm.network "forwarded_port", guest: 8080, host: 8880, host_ip: "127.0.0.1"
+    srv.vm.network "forwarded_port", guest: 8000, host: 8000, host_ip: "127.0.0.1"
+    srv.vm.network "forwarded_port", guest: 3001, host: 3001, host_ip: "127.0.0.1"
 
     srv.vm.provider "virtualbox" do |vb|
       vb.name = "LyuX-Serveur-Central"

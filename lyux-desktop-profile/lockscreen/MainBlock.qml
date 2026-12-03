@@ -19,7 +19,6 @@ SessionManagementScreen {
 
     readonly property alias mainPasswordBox: passwordBox
     property bool lockScreenUiVisible: false
-    property alias showPassword: passwordBox.showPassword
 
     property int visibleBoundary: mapFromItem(loginButton, 0, 0).y
     onHeightChanged: visibleBoundary = mapFromItem(loginButton, 0, 0).y + loginButton.height + Kirigami.Units.smallSpacing
@@ -53,21 +52,19 @@ SessionManagementScreen {
                 font.pointSize: 11
                 color: "#ffffff"
                 palette.text: "#ffffff"
-                echoMode: showPassword ? TextInput.Normal : TextInput.Password
+                echoMode: TextInput.Password
                 passwordCharacter: "●"
                 placeholderText: i18nd("plasma_shell_org.kde.plasma.desktop", "Mot de passe")
                 placeholderTextColor: "#99ffffff"
                 focus: true
                 enabled: !authenticator.graceLocked
                 leftPadding: 16
-                rightPadding: 44
+                rightPadding: 16
                 selectByMouse: true
                 selectionColor: "#1d99f3"
                 selectedTextColor: "#ffffff"
                 verticalAlignment: TextInput.AlignVCenter
                 text: PasswordSync.password
-
-                property bool showPassword: false
 
                 background: Rectangle {
                     implicitHeight: 42
@@ -114,40 +111,13 @@ SessionManagementScreen {
                 }
             }
 
-            // Bouton oeil pour afficher/masquer le mot de passe
+            // Bouton oeil désactivé pour empêcher la révélation du mot de passe sur écran verrouillé
             Item {
                 id: eyeButton
-                anchors.right: parent.right
-                anchors.rightMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
-                width: 28
-                height: 28
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 14
-                    color: eyeMouseArea.containsMouse ? "#33ffffff" : "transparent"
-                }
-
-                Image {
-                    anchors.centerIn: parent
-                    width: 18
-                    height: 18
-                    source: passwordBox.showPassword ? Qt.resolvedUrl("assets/eye-off.svg") : Qt.resolvedUrl("assets/eye.svg")
-                    opacity: passwordBox.text.length > 0 ? (eyeMouseArea.containsMouse ? 1.0 : 0.85) : 0.40
-                    smooth: true
-                }
-
-                MouseArea {
-                    id: eyeMouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    preventStealing: true
-                    onClicked: {
-                        passwordBox.showPassword = !passwordBox.showPassword;
-                    }
-                }
+                visible: false
+                enabled: false
+                width: 0
+                height: 0
             }
         }
 

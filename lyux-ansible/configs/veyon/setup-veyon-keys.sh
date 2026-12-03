@@ -43,7 +43,7 @@ fi
 
 # Redémarrage du service Veyon si actif
 if systemctl is-active --quiet veyon 2>/dev/null; then
-    systemctl restart veyon || true
+    systemctl restart veyon
 fi
 
 echo "Configuration des clefs Veyon terminée avec succès."

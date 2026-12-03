@@ -35,9 +35,9 @@ echo \
 apt-get update
 apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
-# 2. Configuration Samba & Partages
+# 2. Configuration Samba & Partages (ACL minimales 0770)
 mkdir -p /srv/samba/{homes,classes,profs,administration,commun}
-chmod 777 /srv/samba/{homes,classes,profs,administration,commun}
+chmod 0770 /srv/samba/{homes,classes,profs,administration,commun}
 
 # 3. Création des utilisateurs de démo
 groupadd -g 2000 eleves || true
