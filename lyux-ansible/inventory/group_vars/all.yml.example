@@ -3,9 +3,7 @@
 
 # Clé privée Veyon « teacher » injectée sur les postes enseignants uniquement (Vault requis)
 # veyon_teacher_private_key: |
-#   -----BEGIN PRIVATE KEY-----
-#   ...
-#   -----END PRIVATE KEY-----
+#   <contenu PEM chiffré par Ansible Vault>
 
 # Chemin vers le fichier known_hosts géré hors bande (vérifié avec host_key_checking = True)
 # ansible_ssh_common_args: "-o UserKnownHostsFile=/etc/lyux/ansible_known_hosts"

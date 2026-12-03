@@ -18,7 +18,7 @@ mkdir -p "$TARGET_DIR"
 
 echo "⏳ Synchronisation du système complet en cours..."
 sshpass -p "$PASSWORD" rsync -aAX \
-    -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
+    -e "ssh -o StrictHostKeyChecking=yes" \
     --numeric-ids \
     --delete \
     --rsync-path="sudo rsync" \
