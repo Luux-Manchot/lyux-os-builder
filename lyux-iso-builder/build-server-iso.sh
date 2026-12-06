@@ -78,7 +78,7 @@ cp -r "$REPO_ROOT/lyux-server/apps/hub/." "$PAYLOAD_DIR/apps/hub/"
 cp -r "$REPO_ROOT/os-builder/lyux-iso-builder/server-scripts/." "$PAYLOAD_DIR/server-scripts/"
 
 # Inclure le compose GHCR et le script de mise à jour dans le payload
-if [ -f "$REPO_ROOT/lyux-server/lyux-server-infra/docker-compose.ghcr.yml" ]; then
+if [ "${LYUX_USE_GHCR:-true}" = "true" ] && [ -f "$REPO_ROOT/lyux-server/lyux-server-infra/docker-compose.ghcr.yml" ]; then
     cp "$REPO_ROOT/lyux-server/lyux-server-infra/docker-compose.ghcr.yml" "$PAYLOAD_DIR/lyux-server-infra/"
 fi
 if [ -f "$REPO_ROOT/lyux-server/lyux-server-infra/scripts/lyux-update.sh" ]; then
