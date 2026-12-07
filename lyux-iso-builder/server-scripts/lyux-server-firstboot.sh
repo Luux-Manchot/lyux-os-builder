@@ -43,6 +43,7 @@ if [ ! -f "$INFRA_DIR/.env" ]; then
         touch "$INFRA_DIR/.env"
     fi
 fi
+sed -i 's/\r$//' "$INFRA_DIR/.env"
 
 sed -i '/^LYUX_FRESH_INSTALL=/d' "$INFRA_DIR/.env"
 echo "LYUX_FRESH_INSTALL=true" >> "$INFRA_DIR/.env"

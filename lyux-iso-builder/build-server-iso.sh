@@ -93,7 +93,7 @@ if [ -f "$REPO_ROOT/lyux-server/lyux-server-infra/scripts/lyux-update.sh" ]; the
     chmod +x "$PAYLOAD_DIR/server-scripts/lyux-update.sh"
 fi
 
-find "$PAYLOAD_DIR" -type f \( -name '*.sh' -o -name '*.service' \) -exec sed -i 's/\r$//' {} +
+find "$PAYLOAD_DIR" -type f \( -name '*.sh' -o -name '*.service' -o -name '*.env*' -o -name '*.yml' -o -name '*.conf' \) -exec sed -i 's/\r$//' {} +
 find "$PAYLOAD_DIR" -type f -name '*.sh' -exec chmod +x {} +
 
 # 5. Configuration Isolinux (BIOS) & GRUB (UEFI) pour boot automatique
