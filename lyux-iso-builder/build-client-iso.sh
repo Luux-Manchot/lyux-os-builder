@@ -152,9 +152,9 @@ mkdir -p "$PROFILE_PAYLOAD"
 cp -r "$REPO_ROOT/os-builder/lyux-desktop-profile/." "$PROFILE_PAYLOAD/"
 mkdir -p "$PROFILE_PAYLOAD/themes"
 declare -A THEME_PINS=(
-    ["Orchis-kde"]="${LYUX_PIN_ORCHIS:-}"
-    ["WhiteSur-kde"]="${LYUX_PIN_WHITESUR:-}"
-    ["Tela-circle-icon-theme"]="${LYUX_PIN_TELA:-}"
+    ["Orchis-kde"]="${LYUX_PIN_ORCHIS:-b2a96919eee40264e79db402b915f926436100ad}"
+    ["WhiteSur-kde"]="${LYUX_PIN_WHITESUR:-cf4df59ce91004f7ea39358b1b8ff917d5c329f7}"
+    ["Tela-circle-icon-theme"]="${LYUX_PIN_TELA:-ee3cf47bcb05c3d99a0860b54254d2ff3d1d2c69}"
 )
 for theme in Orchis-kde WhiteSur-kde Tela-circle-icon-theme; do
     pin="${THEME_PINS[$theme]}"
