@@ -55,7 +55,12 @@ if [ ! -f "${ORIG_ISO}.SHA256SUMS" ] || [ ! -f "${ORIG_ISO}.SHA256SUMS.sign" ]; 
     curl -fL -o "${ORIG_ISO}.SHA256SUMS.sign" "$DEBIAN_SUMS_SIG_URL"
 fi
 gpgv --keyring /usr/share/keyrings/debian-role-keys.gpg "${ORIG_ISO}.SHA256SUMS.sign" "${ORIG_ISO}.SHA256SUMS"
-(cd "$(dirname "$ORIG_ISO")" && grep -F "$(basename "$ORIG_ISO")" "${ORIG_ISO}.SHA256SUMS" | sha256sum -c -)
+EXPECTED_SUM="$(awk '{print $1; exit}' "${ORIG_ISO}.SHA256SUMS")"
+ACTUAL_SUM="$(sha256sum "$ORIG_ISO" | awk '{print $1}')"
+if [ -z "$EXPECTED_SUM" ] || [ "$EXPECTED_SUM" != "$ACTUAL_SUM" ]; then
+    echo "❌ Échec de vérification SHA256 de $ORIG_ISO ($ACTUAL_SUM != $EXPECTED_SUM)"
+    exit 1
+fi
 ORIG_ISO_SHA256="$(sha256sum "$ORIG_ISO" | awk '{print $1}')"
 
 # 2. Extraction du contenu de l'ISO
@@ -112,6 +117,29 @@ mkdir -p "$WORK_DIR/iso_root/lyux-payload/enrollment"
 mkdir -p "$WORK_DIR/iso_root/lyux-payload/welcome"
 cp -r "$REPO_ROOT/lyux-desktop/applications/enrollment/"* "$WORK_DIR/iso_root/lyux-payload/enrollment/" 2>/dev/null || true
 cp -r "$REPO_ROOT/lyux-desktop/applications/welcome/"* "$WORK_DIR/iso_root/lyux-payload/welcome/" 2>/dev/null || true
+KCM_SO="$REPO_ROOT/lyux-desktop/applications/kcm-lyux-updates/prebuilt/amd64/kcm_lyux_updates.so"
+if [ -f "$KCM_SO" ]; then
+    mkdir -p "$WORK_DIR/iso_root/lyux-payload/kcm"
+    cp "$KCM_SO" "$WORK_DIR/iso_root/lyux-payload/kcm/kcm_lyux_updates.so"
+    cat > "$WORK_DIR/iso_root/lyux-payload/kcm/fr.lyux.updates.policy" << 'POLEOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="fr.lyux.updates.apply">
+    <description>Appliquer les mises à jour validées par LyuX Server</description>
+    <message>Authentification administrateur requise pour appliquer les mises à jour LyuX</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/opt/lyux/apps/enrollment/scripts/lyux-apply-updates.sh</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+</policyconfig>
+POLEOF
+fi
 find "$WORK_DIR/iso_root/lyux-payload" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.service' -o -name '*.timer' \) -exec sed -i 's/\r$//' {} +
 find "$WORK_DIR/iso_root/lyux-payload" -type f -name '*.sh' -exec chmod +x {} +
 
