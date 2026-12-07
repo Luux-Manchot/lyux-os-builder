@@ -75,6 +75,9 @@ find "$PAYLOAD_DIR/lyux-server-api" -type d \( -name '__pycache__' -o -name '.py
 cp -r "$REPO_ROOT/lyux-server/apps/admin-ui/." "$PAYLOAD_DIR/apps/admin-ui/"
 rm -rf "$PAYLOAD_DIR/apps/admin-ui/node_modules" "$PAYLOAD_DIR/apps/admin-ui/dist"
 cp -r "$REPO_ROOT/lyux-server/apps/hub/." "$PAYLOAD_DIR/apps/hub/"
+if [ -f "$REPO_ROOT/lyux-server/VERSION" ]; then
+    cp "$REPO_ROOT/lyux-server/VERSION" "$PAYLOAD_DIR/VERSION"
+fi
 cp -r "$REPO_ROOT/os-builder/lyux-iso-builder/server-scripts/." "$PAYLOAD_DIR/server-scripts/"
 
 # Inclure le compose GHCR et le script de mise à jour dans le payload

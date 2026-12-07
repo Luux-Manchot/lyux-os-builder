@@ -1,11 +1,11 @@
 [Unit]
 Description=LyuX Server — Premier demarrage des conteneurs (installation vierge)
 After=network-online.target docker.service
-Wants=network-online.target
-Requires=docker.service
+Wants=network-online.target docker.service
 
 [Service]
 Type=oneshot
+TimeoutStartSec=900
 ExecStart=/usr/local/bin/lyux-server-firstboot.sh
 RemainAfterExit=yes
 

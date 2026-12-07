@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -uo pipefail
+trap '' INT QUIT TSTP
 
 MARKER="/var/lib/lyux/admin-created.done"
 if [ -f "$MARKER" ]; then
@@ -8,22 +9,14 @@ fi
 
 mkdir -p /var/lib/lyux
 
-# Attendre brièvement qu'une IP réseau soit attribuée (max 15s)
-for _ in $(seq 1 15); do
-    IP_CHECK="$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1 || true)"
-    if [ -n "$IP_CHECK" ]; then
-        break
-    fi
-    sleep 1
-done
-
-clear >/dev/tty1 2>/dev/null || true
+clear </dev/tty1 >/dev/tty1 2>/dev/null || clear || true
 echo "========================================================================"
 echo "  Bienvenue sur LyuX Server — Configuration initiale du système"
 echo "========================================================================"
 echo ""
 echo "  Aucun compte administrateur système n'est configuré par défaut."
 echo "  Veuillez créer votre compte administrateur local (accès console/sudo)."
+echo "  (Note : les caractères du mot de passe sont masqués lors de la saisie)"
 echo ""
 
 while true; do
@@ -48,6 +41,9 @@ while true; do
     fi
 done
 
+groupadd -f sudo >/dev/null 2>&1 || true
+groupadd -f docker >/dev/null 2>&1 || true
+
 if ! id "$ADMIN_USER" >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G sudo,docker "$ADMIN_USER"
 else
@@ -57,8 +53,13 @@ fi
 echo "${ADMIN_USER}:${PASS1}" | chpasswd
 passwd -u "$ADMIN_USER" >/dev/null 2>&1 || true
 
+if ! id "$ADMIN_USER" >/dev/null 2>&1; then
+    echo "Erreur lors de la création du compte '${ADMIN_USER}'."
+    exit 1
+fi
+
 touch "$MARKER"
-/usr/local/bin/lyux-update-issue.sh || true
+/usr/local/bin/lyux-update-issue.sh >/dev/null 2>&1 || true
 
 echo ""
 echo "✅ Compte '${ADMIN_USER}' créé avec succès."
