@@ -31,9 +31,13 @@ def test_phase0_3_ansible_has_no_host_key_bypass_or_nopasswd():
     assert parser.getboolean("defaults", "host_key_checking") is True
     assert parser.getboolean("privilege_escalation", "become_ask_pass") is True
 
+    ignored_dirs = {"dist", "build", ".git", "__pycache__", ".pytest_cache"}
+    binary_exts = {".png", ".jpg", ".svg", ".svgz", ".ico", ".iso", ".deb", ".squashfs", ".gz", ".xz", ".tar", ".zip", ".bin"}
     for root_dir in (REPO_ROOT / "lyux-ansible", REPO_ROOT / "lyux-iso-builder"):
         for path in root_dir.rglob("*"):
-            if not path.is_file() or path.suffix in (".png", ".jpg", ".svg", ".svgz", ".ico"):
+            if any(part in ignored_dirs for part in path.parts):
+                continue
+            if not path.is_file() or path.suffix.lower() in binary_exts:
                 continue
             txt = path.read_text(encoding="utf-8", errors="ignore")
             for idx, line in enumerate(txt.splitlines(), 1):

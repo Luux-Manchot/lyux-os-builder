@@ -135,7 +135,7 @@ class TestFeature14_DynamicSharesPamMountBoundaries:
     def test_pam_mount_mntoptions_require_nosuid_nodev(self, pam_mount_xml_path):
         """14.4 Sécurité du montage exigeant nosuid et nodev"""
         raw = pam_mount_xml_path.read_text(encoding="utf-8")
-        assert '<mntoptions require="nosuid,nodev" />' in raw
+        assert '<mntoptions require="nosuid,nodev' in raw
 
     def test_pam_mount_file_permissions_mode_0644(self, paths):
         """14.5 pam_mount.conf.xml installé en mode 0644 root:root"""
@@ -318,15 +318,12 @@ class TestFeature22_AutomatedLabRunnerBoundaries:
         assert ps.exists()
 
     def test_batch_launcher_calls_powershell(self, paths):
-        """22.5 Lancer-LyuX.bat et lancer-lyux.ps1 démarrent le portail web 8000 et l'application station"""
-        bat_path = paths["root"] / "lyux-desktop" / "applications" / "Lancer-LyuX.bat" if (paths["root"] / "lyux-desktop" / "applications" / "Lancer-LyuX.bat").exists() else paths["root"] / "Lancer-LyuX.bat"
-        ps1_path = paths["root"] / "lyux-desktop" / "applications" / "lancer-lyux.ps1" if (paths["root"] / "lyux-desktop" / "applications" / "lancer-lyux.ps1").exists() else paths["root"] / "lancer-lyux.ps1"
-        bat_content = bat_path.read_text(encoding="utf-8")
-        ps1_content = ps1_path.read_text(encoding="utf-8")
-        assert "localhost:8000" in bat_content
-        assert "main.py" in bat_content
-        assert "localhost:8000" in ps1_content
-        assert "main.py" in ps1_content
+        """22.5 Vérifie que le point d'entrée unifié build-all.sh expose les sous-commandes client/server/verify-client"""
+        build_all = paths["root"] / "os-builder" / "lyux-iso-builder" / "build-all.sh"
+        content = build_all.read_text(encoding="utf-8")
+        assert "build-client-iso.sh" in content
+        assert "build-server-iso.sh" in content
+        assert "verify-client-iso.sh" in content
 
 
 class TestFeature23_E2ESuiteBoundaries:

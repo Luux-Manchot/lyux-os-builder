@@ -16,14 +16,30 @@ Contrairement aux images disques traditionnelles de plusieurs gigaoctets qui dev
 
 ## 🛠️ Comment Générer l'ISO
 
-### Sur une machine Linux / Debian (ou dans une VM de build) :
+### Point d'entrée unifié (`build-all.sh`) sur Debian Linux :
 ```bash
 cd os-builder/lyux-iso-builder
-sudo apt install -y live-build xorriso isolinux
-sudo ./build-iso.sh        # ISO installateur client
-sudo ./build-client-iso.sh # ISO client (Debian + KDE + apps)
-sudo ./build-server-iso.sh # ISO appliance serveur
+sudo apt install -y xorriso isolinux curl git
+sudo ./build-all.sh client          # ISO client (Debian 13 + KDE + Enrôlement)
+sudo ./build-all.sh server          # ISO serveur appliance (Debian 13 Headless)
+sudo ./build-all.sh verify-client   # Vérifie l'ISO client (boot, payloads, zéro secret figé)
+sudo ./build-all.sh all             # Enchaîne client + server + verify-client
 ```
+
+### Sous-scripts disponibles :
+| Script | Rôle |
+| --- | --- |
+| `build-all.sh` | Point d'entrée unifié (`iso`, `client`, `server`, `autonomous`, `overlay`, `capture-master`, `verify-client`, `all`) |
+| `build-iso.sh` | Compile l'ISO installateur de base |
+| `build-client-iso.sh` | Compile l'ISO Client Debian 13 + KDE Plasma + assistant d'enrôlement |
+| `build-server-iso.sh` | Compile l'ISO Serveur Appliance Debian 13 headless |
+| `build-autonomous-iso.sh` | Compile l'ISO autonome directe (sans serveur PXE) |
+| `create-overlay-iso.sh` | Crée l'overlay live et recompile l'ISO autonome |
+| `capture-master.sh` | Capture l'image système Master depuis un poste référence |
+| `verify-client-iso.sh` | Vérifie l'intégrité d'une ISO client (boot, zéro secret) |
+
+> **Note (`live-build`)** : L'utilisation complète de `live-build` reste un objectif documentaire futur (voir `preseed/` et `config/`); les scripts actifs ci-dessus reposent sur `xorriso` + `isolinux` + `debian-13.8.0-amd64-netinst.iso`.
+
 Les scripts calculent la racine du workspace via `REPO_ROOT` : ils peuvent être lancés depuis n'importe quel dossier. Sorties :
 - client → `lyux-desktop/build/` (`lyux-installer-latest.iso`, `lyux-client-installer-latest.iso`, `lyux-client-autonomous-installer.iso`, `latest.json`, `latest.yml`, `RELEASE_v1.0.0.md`)
 - serveur → `lyux-server/build/` (`lyux-server-appliance-latest.iso`)
@@ -36,11 +52,16 @@ Ces dossiers `build/` sont ignorés par Git.
 
 ```
 lyux-iso-builder/
-├── build-iso.sh                # Script de compilation automatisé
-├── preseed/
-│   └── preseed.cfg             # Fichier de réponses pour installation automatique sans question
-├── config/
-│   ├── package-lists/          # Paquets de base (KDE minimal, SSSD, Python, Veyon)
-│   └── hooks/                  # Scripts post-installation (injection de `enrollment`)
+├── build-all.sh                # Point d'entrée unifié
+├── build-client-iso.sh         # ISO client Debian 13
+├── build-server-iso.sh         # ISO serveur appliance Debian 13
+├── build-iso.sh                # ISO installateur de base
+├── build-autonomous-iso.sh     # ISO autonome
+├── create-overlay-iso.sh       # Overlay live pour ISO autonome
+├── capture-master.sh           # Capture image Master
+├── verify-client-iso.sh        # Validation ISO client
+├── preseed/                    # Fichiers de réponses d'installation automatique
+├── server-scripts/             # Scripts firstboot & bannière (/etc/issue) du serveur
+├── config/                     # Listes de paquets & hooks
 └── README.md
 ```

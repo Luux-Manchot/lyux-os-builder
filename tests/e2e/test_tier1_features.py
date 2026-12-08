@@ -282,7 +282,8 @@ class TestFeature18_VeyonMasterServiceDeployment:
         """18.5 Vérifie que les postes élèves ne sont pas marqués is_teacher_pc"""
         clients = ansible_inventory_data["all"]["children"]["postes_clients"]["children"]
         b204 = clients["salle_nsi_b204"]["hosts"]
-        assert b204["b204-01"].get("is_teacher_pc", False) is False
+        assert b204["b204-pc01"].get("is_teacher_pc", False) is False
+        assert b204["b204-pc02"].get("is_teacher_pc", False) is False
 
 
 class TestFeature21_VirtualBoxAutomatedLab:
@@ -346,12 +347,11 @@ class TestFeature22_AutomatedLabTestRunnerScript:
         assert ps.exists()
 
     def test_root_launchers_exist(self, paths):
-        """22.5 Vérifie les lanceurs Lancer-LyuX.bat et lancer-lyux.ps1"""
+        """22.5 Vérifie que les anciens lanceurs cassés ont été retirés et que build-all.sh existe"""
         apps = paths["root"] / "lyux-desktop" / "applications"
-        bat = apps / "Lancer-LyuX.bat" if (apps / "Lancer-LyuX.bat").exists() else paths["root"] / "applications" / "Lancer-LyuX.bat"
-        ps1 = apps / "lancer-lyux.ps1" if (apps / "lancer-lyux.ps1").exists() else paths["root"] / "applications" / "lancer-lyux.ps1"
-        assert bat.exists()
-        assert ps1.exists()
+        assert not (apps / "Lancer-LyuX.bat").exists()
+        assert not (apps / "lancer-lyux.ps1").exists()
+        assert (paths["root"] / "os-builder" / "lyux-iso-builder" / "build-all.sh").exists()
 
 
 class TestFeature23_ComprehensiveE2ETestSuite:

@@ -55,7 +55,7 @@ if ! grep -q '^LYUX_AUTH_SECRET=' "$INFRA_DIR/.env" || grep -q '^LYUX_AUTH_SECRE
 fi
 
 # Génère automatiquement les mots de passe/tokens techniques internes si vides dans .env
-for var in GLPI_DB_ROOT_PASSWORD GLPI_DB_PASSWORD BOR_DB_PASSWORD LDAP_ADMIN_PASSWORD LAM_ADMIN_PASSWORD GLPI_USER_TOKEN; do
+for var in GLPI_DB_ROOT_PASSWORD GLPI_DB_PASSWORD LDAP_ADMIN_PASSWORD LAM_ADMIN_PASSWORD GLPI_USER_TOKEN; do
     if ! grep -q "^${var}=" "$INFRA_DIR/.env" || grep -q "^${var}=$" "$INFRA_DIR/.env"; then
         GEN_PASS="$(openssl rand -hex 16 2>/dev/null || cat /proc/sys/kernel/random/uuid | tr -d '-')"
         sed -i "/^${var}=/d" "$INFRA_DIR/.env"
@@ -71,20 +71,18 @@ if [ ! -f "$LYUX_UPDATE_BIN" ] && [ -f "$LYUX_UPDATE_SRC" ]; then
     chmod +x "$LYUX_UPDATE_BIN"
 fi
 
-cd "$INFRA_DIR"
-if docker compose version >/dev/null 2>&1; then
-    if [ -f "docker-compose.ghcr.yml" ]; then
-        docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull || true
-        docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
-    else
-        docker compose up -d --build
-    fi
-elif command -v docker-compose >/dev/null 2>&1; then
-    if [ -f "docker-compose.ghcr.yml" ]; then
-        docker-compose -f docker-compose.yml -f docker-compose.ghcr.yml pull || true
-        docker-compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
-    else
-        docker-compose up -d --build
+# Délègue l'initialisation système + Docker Compose à init-server.sh (sans réinstaller via apt)
+if [ -x "$INFRA_DIR/scripts/init-server.sh" ] || [ -f "$INFRA_DIR/scripts/init-server.sh" ]; then
+    bash "$INFRA_DIR/scripts/init-server.sh" --no-apt
+else
+    cd "$INFRA_DIR"
+    if docker compose version >/dev/null 2>&1; then
+        if [ -f "docker-compose.ghcr.yml" ]; then
+            docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull || true
+            docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d --remove-orphans
+        else
+            docker compose up -d --build --remove-orphans
+        fi
     fi
 fi
 
