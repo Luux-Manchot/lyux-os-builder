@@ -85,7 +85,7 @@ def build_desktop_core_deb(version: str, output_dir: Path) -> Path:
         "set -e\n"
         "chmod +x /opt/lyux/apps/enrollment/scripts/*.sh 2>/dev/null || true\n"
         "mkdir -p /mnt/lyux-nas/homes /etc/sddm.conf.d /var/lib/extrausers\n"
-        "printf '[Theme]\\nDisableUserList=true\\n\\n[Users]\\nRememberLastUser=false\\nHideUsers=lyux-admin,root\\n' > /etc/sddm.conf.d/99-lyux-login.conf\n"
+        "printf '[Theme]\\nDisableUserList=true\\nDisableAvatarsThreshold=0\\n\\n[Users]\\nRememberLastUser=false\\nHideUsers=lyux-admin,root\\n' > /etc/sddm.conf.d/99-lyux-login.conf\n"
         "if [ -f /etc/nsswitch.conf ]; then\n"
         "  for db in passwd group shadow; do\n"
         "    if grep -qE \"^${db}:\" /etc/nsswitch.conf && ! grep -qE \"^${db}:.*\\bextrausers\\b\" /etc/nsswitch.conf; then\n"
