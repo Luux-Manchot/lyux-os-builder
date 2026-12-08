@@ -12,6 +12,10 @@ def test_glpi_agent_role_and_live_build_present():
     assert (OS_BUILDER / "lyux-iso-builder" / "live-build" / "auto" / "config").exists()
     assert (OS_BUILDER / "lyux-iso-builder" / "live-build" / "config" / "package-lists" / "lyux.list.chroot").exists()
     assert (OS_BUILDER / "lyux-iso-builder" / "live-build" / "build-live.sh").exists()
+    kiosk_tpl = OS_BUILDER / "lyux-ansible" / "roles" / "lyux-kiosk" / "templates"
+    assert (kiosk_tpl / "99-lyux-theme.conf.j2").exists()
+    assert (kiosk_tpl / "lockscreen.json.j2").exists()
+    assert (kiosk_tpl / "kscreenlockerrc.j2").exists()
 
 
 def test_keycloak_optional_sso_profile_and_lam_present():

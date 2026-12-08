@@ -1,0 +1,11 @@
+{% if (lyux_lock_policy | default('locked')) == 'locked' %}
+[Daemon][$i]
+Autolock=true
+LockOnResume=true
+Timeout=10
+{% else %}
+[Daemon]
+Autolock=true
+LockOnResume=true
+Timeout=10
+{% endif %}

@@ -48,6 +48,36 @@
     group: root
     mode: '0644'
 
+- name: "Configuration du thème SDDM piloté par le serveur"
+  ansible.builtin.template:
+    src: 99-lyux-theme.conf.j2
+    dest: /etc/sddm.conf.d/99-lyux-theme.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: "Création du dossier /etc/lyux pour la configuration écran de verrouillage"
+  ansible.builtin.file:
+    path: /etc/lyux
+    state: directory
+    mode: '0755'
+
+- name: "Déploiement de /etc/lyux/lockscreen.json"
+  ansible.builtin.template:
+    src: lockscreen.json.j2
+    dest: /etc/lyux/lockscreen.json
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: "Déploiement de /etc/xdg/kscreenlockerrc"
+  ansible.builtin.template:
+    src: kscreenlockerrc.j2
+    dest: /etc/xdg/kscreenlockerrc
+    owner: root
+    group: root
+    mode: '0644'
+
 - name: "Interdiction de la modification des panneaux et widgets Plasma"
   ansible.builtin.copy:
     dest: /etc/xdg/plasma-kiosk.sh
