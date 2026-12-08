@@ -34,6 +34,3 @@
 
     - role: glpi-agent
       tags: [glpi, inventory]
-
-    - role: lyux-bor-agent
-      tags: [bor, gpo]

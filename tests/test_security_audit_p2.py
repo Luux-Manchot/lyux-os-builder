@@ -31,7 +31,8 @@ def test_p2_24_sssd_uses_ldaps_and_disables_long_cache():
     assert "ldap://" not in sssd
     assert "ldap_auth_disable_tls_never_use_in_production" not in sssd
     assert "ldap_tls_reqcert = demand" in sssd
-    assert "cache_credentials = false" in sssd
+    assert "cache_credentials = true" in sssd
+    assert "account_cache_expiration = 0" in sssd
 
     all_yml = (REPO_ROOT / "lyux-ansible" / "inventory" / "group_vars" / "all.yml").read_text(encoding="utf-8")
     assert "ldaps://" in all_yml

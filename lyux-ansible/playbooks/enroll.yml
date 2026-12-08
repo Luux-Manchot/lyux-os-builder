@@ -13,5 +13,3 @@
     - role: sssd-client
     - role: lyux-kiosk
     - role: lyux-profile-salles
-    - role: lyux-bor-agent
-      when: bor_agent_enabled | default(false) | bool

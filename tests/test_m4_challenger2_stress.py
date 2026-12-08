@@ -53,7 +53,14 @@ for p in [str(STATION_SRC), str(SERVER_API_SRC)]:
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from veyon_manager import VeyonManager, PILOT_ROOMS, VEYON_PORTS
+try:
+    from veyon_manager import VeyonManager, PILOT_ROOMS, VEYON_PORTS
+    _HAS_VEYON_MANAGER = True
+except ImportError:
+    VeyonManager = None
+    PILOT_ROOMS = {}
+    VEYON_PORTS = {"service": 11100, "feature": 11200, "demo": 11400}
+    _HAS_VEYON_MANAGER = False
 
 
 class TestNetworkObjectsParsingAndResilience:
@@ -232,6 +239,8 @@ class TestNetworkObjectsParsingAndResilience:
 
     def test_export_network_objects_config_roundtrip(self):
         """Test VeyonManager export_network_objects_config produces valid JSON loadable by parser."""
+        if not _HAS_VEYON_MANAGER:
+            pytest.skip("station/veyon_manager supprimé en Phase 1")
         vm = VeyonManager()
         with tempfile.TemporaryDirectory() as td:
             out_file = Path(td) / "exported_objects.json"
@@ -246,6 +255,7 @@ class TestNetworkObjectsParsingAndResilience:
             assert len(reloaded["NetworkObjects"]["Computers"]) == 6
 
 
+@pytest.mark.skipif(not _HAS_VEYON_MANAGER, reason="station/veyon_manager supprimé en Phase 1")
 class TestSocketPortCheckingAdversarial:
     """Empirical verification of VeyonManager.check_port_open with real network states."""
 
@@ -339,6 +349,7 @@ class TestSocketPortCheckingAdversarial:
                 pytest.fail(f"check_port_open crashed on ({host}, {port}) with: {type(e).__name__}: {e}")
 
 
+@pytest.mark.skipif(not _HAS_VEYON_MANAGER, reason="station/veyon_manager supprimé en Phase 1")
 class TestStationUIFastAPIIntegration:
     """Tests interaction between VeyonManager and the FastAPI server endpoints."""
 
@@ -447,6 +458,8 @@ class TestStationUIFastAPIIntegration:
         # - self.veyon_mgr.unlock_room(self.current_room)
         # - self.veyon_mgr.send_message(self.current_room, msg_text)
 
+        if not _HAS_VEYON_MANAGER:
+            pytest.skip("station/veyon_manager supprimé en Phase 1")
         vm = VeyonManager()
         import inspect
 

@@ -16,7 +16,7 @@
     return_content: true
     timeout: 5
   register: lyux_desktop_policy_resp
-  ignore_errors: true
+  failed_when: false
   when: lyux_api_url is defined
 
 - name: "Déploiement de /etc/xdg/kiosrc (KDE Kiosk déclaratif)"

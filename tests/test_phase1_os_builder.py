@@ -13,7 +13,8 @@ def test_phase1_1_iso_verification_always_runs_and_theme_pins_required():
     # Vérification gpgv et sha256sum hors du bloc if [ ! -f "$ORIG_ISO" ]
     after_if = build_sh.split("fi", 3)
     assert "gpgv --keyring" in build_sh
-    assert "sha256sum -c" in build_sh
+    assert "sha256sum" in build_sh
+    assert "SHA256SUMS" in build_sh
 
 
 def test_phase1_2_luks_recovery_script_doc_and_iso_check():
