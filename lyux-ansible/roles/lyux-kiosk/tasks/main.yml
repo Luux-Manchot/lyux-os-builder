@@ -9,6 +9,37 @@
     state: directory
     mode: '0755'
 
+- name: "Récupération de la politique desktop depuis l'API admin-ui (si configurée)"
+  ansible.builtin.uri:
+    url: "{{ lyux_api_url }}/api/v1/profiles/desktop-policy"
+    method: GET
+    return_content: true
+    timeout: 5
+  register: lyux_desktop_policy_resp
+  ignore_errors: true
+  when: lyux_api_url is defined
+
+- name: "Déploiement de /etc/xdg/kiosrc (KDE Kiosk déclaratif)"
+  ansible.builtin.template:
+    src: kiosrc.j2
+    dest: /etc/xdg/kiosrc
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: "Masquage des applications .desktop restreintes par la politique"
+  ansible.builtin.copy:
+    dest: "/etc/xdg/applications/{{ item }}.desktop"
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Desktop Entry]
+      Hidden=true
+      NoDisplay=true
+  loop: "{{ hidden_desktop_apps | default([]) }}"
+  when: kiosk_locked | default(false) | bool
+
 - name: "Application du verrouillage KDE Kiosk (kdeglobals)"
   ansible.builtin.template:
     src: kdeglobals.j2

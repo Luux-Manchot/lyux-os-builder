@@ -9,6 +9,8 @@
   roles:
     - role: lyux-base
       tags: [base, system]
+    - role: sssd-client
+      tags: [sssd, identity]
     - role: lyux-kiosk
       tags: [kiosk, desktop]
 
@@ -29,6 +31,9 @@
 
     - role: lyux-apps
       tags: [apps, applications]
+
+    - role: glpi-agent
+      tags: [glpi, inventory]
 
     - role: lyux-bor-agent
       tags: [bor, gpo]

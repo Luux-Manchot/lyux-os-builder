@@ -1,3 +1,4 @@
+{% if kiosk_locked | default(false) | bool %}
 [KDE Action Restrictions][$i]
 action/run_command=false
 action/switch_user=false
@@ -27,6 +28,7 @@ kcm_icons=false
 kcm_style=false
 kcm_splashscreen=false
 kcm_wallpaper=true
+{% endif %}
 
 [General]
 ColorScheme=Orchis

@@ -4,9 +4,10 @@ services = nss, pam
 domains = {{ lyux_domain | default('lyux.lan') }}
 
 [domain/{{ lyux_domain | default('lyux.lan') }}]
-id_provider = ldap
-auth_provider = ldap
-ldap_uri = {{ lyux_ldap_uri | default('ldaps://192.168.100.10') }}
+id_provider = {{ lyux_sssd_id_provider | default('ldap') }}
+auth_provider = {{ lyux_sssd_auth_provider | default('ldap') }}
+access_provider = {{ lyux_sssd_access_provider | default('simple') }}
+ldap_uri = {{ lyux_ldap_uri | default('ldaps://server.lyux.lan') }}
 ldap_search_base = {{ lyux_ldap_base | default('dc=lyux,dc=lan') }}
 ldap_user_search_base = ou=utilisateurs,{{ lyux_ldap_base | default('dc=lyux,dc=lan') }}
 ldap_group_search_base = ou=groupes,{{ lyux_ldap_base | default('dc=lyux,dc=lan') }}
@@ -16,10 +17,10 @@ ldap_schema = rfc2307
 krb5_realm = {{ lyux_krb5_realm | default('LYUX.LAN') }}
 dns_discovery_domain = {{ lyux_domain | default('lyux.lan') }}
 
-# Sécurité & Cache
+# Sécurité & Cache hors-ligne (Itinérance Totale)
 ldap_tls_reqcert = demand
 ldap_tls_cacert = {{ lyux_ca_cert_path | default('/usr/local/share/ca-certificates/lyux/lyux-ca.crt') }}
-cache_credentials = false
+cache_credentials = true
 account_cache_expiration = 0
 enumerate = false
 fallback_homedir = /home/%u
