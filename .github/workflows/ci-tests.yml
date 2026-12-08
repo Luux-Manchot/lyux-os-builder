@@ -10,8 +10,26 @@ jobs:
   pytest:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout lyux-os-builder
         uses: actions/checkout@v4
+        with:
+          path: os-builder
+
+      # Les tests d'os-builder chargent l'API de lyux-server et des modules de
+      # lyux-desktop : il faut reconstituer l'arborescence monorepo locale.
+      - name: Checkout lyux-server (tests croisés)
+        uses: actions/checkout@v4
+        with:
+          repository: Luux-Manchot/lyux-server
+          ref: dev
+          path: lyux-server
+
+      - name: Checkout lyux-desktop (tests croisés)
+        uses: actions/checkout@v4
+        with:
+          repository: Luux-Manchot/lyux-desktop
+          ref: dev
+          path: lyux-desktop
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -21,9 +39,10 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml cryptography fastapi httpx sqlalchemy pydantic
+          pip install -r lyux-server/lyux-server-api/requirements.txt pytest pyyaml cryptography psutil
 
       - name: Run pytest
         env:
           LYUX_AUTH_SECRET: ci-ephemeral-auth-secret-minimum-32-chars
+        working-directory: os-builder
         run: python -m pytest -q
