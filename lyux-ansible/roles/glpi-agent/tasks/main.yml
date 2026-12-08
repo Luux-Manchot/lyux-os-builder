@@ -1,0 +1,26 @@
+---
+# ==============================================================================
+# Rôle glpi-agent : Inventaire matériel et ticketing GLPI standard (open source)
+# Remplace l'application maison report.
+# ==============================================================================
+
+- name: "Installation de glpi-agent"
+  ansible.builtin.apt:
+    name:
+      - glpi-agent
+    state: present
+
+- name: "Configuration de /etc/glpi-agent/agent.cfg"
+  ansible.builtin.template:
+    src: agent.cfg.j2
+    dest: /etc/glpi-agent/agent.cfg
+    owner: root
+    group: root
+    mode: '0640'
+  notify: Restart glpi-agent
+
+- name: "Activation du service glpi-agent"
+  ansible.builtin.service:
+    name: glpi-agent
+    state: started
+    enabled: true

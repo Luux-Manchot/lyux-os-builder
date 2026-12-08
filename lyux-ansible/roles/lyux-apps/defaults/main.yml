@@ -12,26 +12,12 @@ lyux_apps_install_dir: /opt/lyux/apps
 lyux_apps_desktop_dir: /usr/share/applications
 lyux_apps_autostart_dir: /etc/xdg/autostart
 
-# welcome est la seule application réellement déployée en production.
-# station et report sont partiels, enrollment est l'ancien flux : désactivés par défaut.
+# welcome est la seule application maison déployée en production (station/enrollment/report remplacés par SDDM/SSSD/glpi-agent).
 lyux_apps:
   - name: welcome
     deploy: true
     desktop: lyux-welcome.desktop
     autostart: true
-  - name: station
-    deploy: false
-    desktop: ""
-    autostart: false
-  - name: report
-    deploy: false
-    desktop: lyux-report.desktop
-    autostart: false
-  - name: enrollment
-    deploy: false
-    desktop: ""
-    autostart: false
-    systemd_unit: lyux-enrollment.service
 
 # Le service enrollment n'est activé que si explicitement demandé.
 lyux_apps_enable_enrollment_service: false

@@ -1,0 +1,7 @@
+# /etc/xdg/kiosrc — généré de manière déclarative par Ansible (admin-ui)
+[Kiosk]
+kiosk_locked={{ (kiosk_locked | default(false) | bool) | lower }}
+profile={{ lyux_profile_id | default('standard') }}
+{% if hidden_desktop_apps | default([]) | length > 0 %}
+RestrictApplyTo={{ hidden_desktop_apps | join(',') }}
+{% endif %}

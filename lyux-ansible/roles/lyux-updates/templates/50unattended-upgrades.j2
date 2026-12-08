@@ -1,0 +1,8 @@
+// Généré par Ansible — politique de mises à jour automatiques LyuX
+Unattended-Upgrade::Origins-Pattern {
+        "origin=Debian,codename=${distro_codename},label=Debian";
+        "origin=Debian,codename=${distro_codename},label=Debian-Security";
+        "origin=LyuX,codename=${distro_codename}";
+};
+Unattended-Upgrade::Automatic-Reboot "{{ (lyux_auto_reboot | default(false) | bool) | lower }}";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";

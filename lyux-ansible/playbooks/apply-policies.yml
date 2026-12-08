@@ -1,0 +1,16 @@
+---
+# ==============================================================================
+# Playbook déclaratif des politiques desktop (KDE Kiosk + Unattended-Upgrades)
+# Déclenché par manifeste signé / timer système — jamais au login utilisateur.
+# ==============================================================================
+- name: "Application déclarative des politiques desktop LyuX"
+  hosts: localhost
+  connection: local
+  become: true
+  vars:
+    kiosk_locked: "{{ lyux_kiosk_locked | default(false) }}"
+  roles:
+    - role: lyux-kiosk
+      tags: [kiosk, desktop]
+    - role: lyux-updates
+      tags: [updates, unattended-upgrades]

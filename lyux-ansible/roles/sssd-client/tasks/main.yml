@@ -1,0 +1,50 @@
+---
+# ==============================================================================
+# Rôle sssd-client : Authentification centralisée SSSD / realmd sur postes clients
+# ==============================================================================
+
+- name: "Installation des paquets SSSD et realmd"
+  ansible.builtin.apt:
+    name:
+      - sssd
+      - realmd
+      - libnss-sss
+      - libpam-sss
+      - sssd-tools
+      - adcli
+      - krb5-user
+    state: present
+
+- name: "Déploiement de la configuration SSSD"
+  ansible.builtin.template:
+    src: "{{ role_path }}/../lyux-base/templates/sssd.conf.j2"
+    dest: /etc/sssd/sssd.conf
+    owner: root
+    group: root
+    mode: '0600'
+  notify: Restart sssd
+
+- name: "Configuration de /etc/nsswitch.conf avec sss (SSSD uniquement)"
+  ansible.builtin.lineinfile:
+    path: /etc/nsswitch.conf
+    regexp: "^{{ item }}:"
+    line: "{{ item }}:         files sss systemd"
+  loop:
+    - passwd
+    - group
+    - shadow
+
+- name: "Activation de la pile PAM standard Debian avec pam_sss et mkhomedir"
+  ansible.builtin.command: pam-auth-update --package --enable mkhomedir
+  changed_when: false
+
+- name: "Jonction silencieuse au domaine Samba-AD (realmd)"
+  ansible.builtin.command: >
+    realm join --unattended {{ lyux_domain | default('lyux.lan') }}
+    --user={{ lyux_realm_join_user | default('Administrator') }}
+  args:
+    creates: /etc/krb5.keytab
+  when:
+    - lyux_realm_join_enabled | default(false) | bool
+    - lyux_realm_join_password is defined
+  no_log: true
