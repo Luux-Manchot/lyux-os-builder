@@ -193,13 +193,7 @@ EOF
     fi
 done
 
-# 13. Hook PAM de contrôle de session et synchronisation différentielle NAS
+# 13. Montage NAS (les comptes viennent de Samba AD via SSSD, pas de hooks PAM locaux)
 mkdir -p /mnt/lyux-nas/homes
-if [ -f "/opt/lyux/apps/enrollment/scripts/lyux-pam-session.sh" ] && [ -f "/etc/pam.d/common-session" ]; then
-    chmod +x /opt/lyux/apps/enrollment/scripts/lyux-pam-session.sh
-    if ! grep -qF "lyux-pam-session.sh" /etc/pam.d/common-session; then
-        echo "session requisite pam_exec.so /opt/lyux/apps/enrollment/scripts/lyux-pam-session.sh" >> /etc/pam.d/common-session
-    fi
-fi
 
 echo "✅ Profil graphique LyuX déployé avec succès !"
