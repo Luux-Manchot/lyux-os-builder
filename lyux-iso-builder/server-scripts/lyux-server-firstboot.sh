@@ -71,6 +71,35 @@ if [ ! -f "$LYUX_UPDATE_BIN" ] && [ -f "$LYUX_UPDATE_SRC" ]; then
     chmod +x "$LYUX_UPDATE_BIN"
 fi
 
+# Filet de sécurité : paquets Samba-AD requis pour le provisioning.
+# L'ISO les installe via le preseed ; cette étape couvre une ISO plus
+# ancienne ou un pkgsel incomplet, au lieu de laisser init-server.sh
+# sauter silencieusement le provisioning AD (il est appelé avec --no-apt).
+SAMBA_PACKAGES="samba samba-ad-dc samba-common-bin winbind krb5-user smbclient acl attr"
+MISSING_PACKAGES=""
+for pkg in ${SAMBA_PACKAGES}; do
+    if ! dpkg-query -W -f='${Status}' "${pkg}" 2>/dev/null | grep -q 'install ok installed'; then
+        MISSING_PACKAGES="${MISSING_PACKAGES} ${pkg}"
+    fi
+done
+
+if [ -n "${MISSING_PACKAGES}" ]; then
+    echo "📦 Installation des paquets Samba-AD manquants :${MISSING_PACKAGES}"
+    export DEBIAN_FRONTEND=noninteractive
+    echo "krb5-config krb5-config/default_realm string LYUX.LAN" | debconf-set-selections || true
+    echo "krb5-config krb5-config/kerberos_servers string lyux.lan" | debconf-set-selections || true
+    echo "krb5-config krb5-config/admin_server string lyux.lan" | debconf-set-selections || true
+    apt-get update
+    # shellcheck disable=SC2086
+    apt-get install -y ${MISSING_PACKAGES}
+fi
+
+if ! command -v samba-tool >/dev/null 2>&1; then
+    echo "❌ samba-tool reste absent : impossible de provisionner le domaine Samba-AD." >&2
+    echo "   Installez samba-ad-dc puis relancez ce script (le marqueur n'est pas posé)." >&2
+    exit 1
+fi
+
 # Délègue l'initialisation système + Docker Compose à init-server.sh (sans réinstaller via apt)
 if [ -x "$INFRA_DIR/scripts/init-server.sh" ] || [ -f "$INFRA_DIR/scripts/init-server.sh" ]; then
     bash "$INFRA_DIR/scripts/init-server.sh" --no-apt

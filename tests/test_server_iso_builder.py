@@ -33,3 +33,16 @@ def test_server_iso_builder_files_and_contracts():
     # Le premier démarrage active le mode vierge
     assert "LYUX_FRESH_INSTALL=true" in firstboot_script
     assert "docker.service" in firstboot_unit
+
+    # L'ISO serveur doit embarquer Samba-AD : le firstboot utilise --no-apt,
+    # donc les paquets doivent venir du preseed (sinon AD silencieusement absent).
+    for paquet in ("samba", "samba-ad-dc", "samba-common-bin", "winbind",
+                   "krb5-user", "smbclient"):
+        assert paquet in preseed, f"paquet Samba-AD absent du preseed : {paquet}"
+    assert "krb5-config/default_realm" in preseed
+
+    # Filet de sécurité : le firstboot installe les paquets manquants et
+    # échoue clairement si samba-tool reste absent.
+    assert "samba-ad-dc" in firstboot_script
+    assert "apt-get install" in firstboot_script
+    assert "command -v samba-tool" in firstboot_script
