@@ -1,9 +1,8 @@
 from pathlib import Path
-import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
-OS_BUILDER = ROOT / "os-builder"
-COMPOSE_FILE = ROOT / "lyux-server" / "lyux-server-infra" / "docker-compose.yml"
+#: Racine du dépôt os-builder (tests/ -> os-builder/).
+OS_BUILDER = Path(__file__).resolve().parents[1]
+ISO_BUILDER = OS_BUILDER / "lyux-iso-builder"
 
 
 def test_glpi_agent_role_and_kiosk_templates_present():
@@ -15,16 +14,19 @@ def test_glpi_agent_role_and_kiosk_templates_present():
     assert (kiosk_tpl / "kscreenlockerrc.j2").exists()
 
 
-def test_lam_present_and_keycloak_removed():
-    """LAM reste l'éditeur de Samba AD ; Keycloak a été retiré du circuit.
+def test_server_iso_does_not_ship_secondary_idp():
+    """Samba AD est la source unique des identifiants.
 
-    Samba AD est la source unique des identifiants : aucun second IdP ne doit
-    réapparaître dans la pile.
+    L'ISO serveur ne doit embarquer aucun second fournisseur d'identité
+    (historiquement Keycloak). La garde vit ici, côté os-builder, puisque c'est
+    lui qui compose l'image serveur.
     """
-    data = yaml.safe_load(COMPOSE_FILE.read_text(encoding="utf-8"))
-    services = data.get("services", {})
-    assert "ldap-account-manager" in services
-    assert "glpi" in services
-    assert "keycloak" not in services, (
-        "Keycloak ne doit pas réapparaître : Samba AD est la source unique des comptes."
-    )
+    forbidden = "keycloak"
+    extensions = {".sh", ".cfg", ".yml", ".yaml", ".service", ".timer", ".json", ".j2"}
+    hits = []
+    for path in ISO_BUILDER.rglob("*"):
+        if not path.is_file() or path.suffix not in extensions:
+            continue
+        if forbidden in path.read_text(encoding="utf-8", errors="ignore").lower():
+            hits.append(str(path.relative_to(OS_BUILDER)))
+    assert hits == [], f"Second IdP détecté dans l'ISO serveur : {hits}"
