@@ -1,6 +1,6 @@
 # Méthode de build client LyuX — la façon propre
 
-> **Nouveau guide officiel complet :** Consulter [GUIDE_NOUVELLE_METHODE_BUILD_ISO_ET_THEMES.md](file:///g:/.Pro/.Dev/Lycee/Op%C3%A9rationManchot/os-builder/docs/GUIDE_NOUVELLE_METHODE_BUILD_ISO_ET_THEMES.md) pour les détails d'intégration de l'ISO Debian 13 Netinst + Preseed et le déploiement offline du profil graphique.
+> **Nouveau guide officiel complet :** Consulter [GUIDE_NOUVELLE_METHODE_BUILD_ISO_ET_THEMES.md](GUIDE_NOUVELLE_METHODE_BUILD_ISO_ET_THEMES.md) pour les détails d'intégration de l'ISO Debian 13 Netinst + Preseed et le déploiement offline du profil graphique.
 
 > Ce document remplace le dossier `client/` supprimé. Les anciens scripts restent récupérables dans l'historique Git (`git log --all -- client/`). Il décrit comment intégrer leurs fonctions dans la chaîne de build ISO sans bricolage manuel.
 
@@ -33,8 +33,8 @@ Ancien chemin → nouveau chemin recommandé :
 | `pam_mount.conf.xml` | `roles/lyux-base/templates/pam_mount.conf.xml.j2` | Déjà présent — vérifier juste les options `nosuid,nodev` |
 | `setup-nfs-fstab.sh` | `roles/lyux-base/tasks/main.yml` | Montage `/srv/samba/homes` via template fstab, pas de `>> /etc/fstab` |
 | `setup-proxy.sh` | `roles/lyux-base/templates/01apt-cacher-proxy.j2` | Déjà présent (`http://192.168.10.1:3142`) |
-| `lockdown-kde-discover.sh` | `roles/lyux-kiosk/` | Bloquer Discover/AppStream dans le profil élève |
-| `patch-plasma-defaults.py` | `lyux-desktop-profile/` + `roles/lyux-kiosk/` | Retirer Discover des plasmoïdes KDE via templates |
+| `lockdown-kde-discover.sh` | **Supprimé** | Blocage Discover/AppStream désormais porté par les templates `roles/lyux-kiosk/templates/` |
+| `patch-plasma-defaults.py` | **Supprimé** | Les plasmoïdes sont gérés par les templates `kdeglobals.j2` / `99-lyux-theme.conf.j2` |
 
 Les 7 fichiers `client/test-*.sh`, `client/test-pam.py`, `client/verify-password.sh` et `client/test-serveur.txt` étaient des scripts de debug avec identifiants en dur. Ils sont supprimés : la validation se fait dans `tests/` (pytest), pas avec des scripts ad hoc.
 
@@ -114,7 +114,7 @@ ansible-playbook -i inventory/hosts playbooks/site.yml
 
 # 2. Vérifier le profil graphique
 cd ../lyux-desktop-profile
-sudo ./apply-all.sh
+sudo ./install-desktop-profile.sh
 
 # 3. Capturer l'image master (VM propre, sans modif manuelle)
 cd ../lyux-iso-builder
@@ -134,7 +134,7 @@ Ordre important : **`create-overlay-iso.sh` après `build-autonomous-iso.sh`**, 
 ## 5. Règles d'or
 
 1. **Jamais de `apt install` ou `cp` à la main sur la VM master.** Si ça marche sur la VM mais pas après capture, c'est que ce n'est pas dans Ansible.
-2. **Aucun secret en dur.** `capture-master.sh` contient encore `PASSWORD="LyuxAdmin2026!"` : le remplacer par une variable d'environnement ou Ansible Vault. Même chose pour les anciens `test-login.sh` supprimés.
+2. **Aucun secret en dur.** `capture-master.sh` exige désormais `LYUX_SSH_PASSWORD` (variable d'environnement ou coffre Ansible Vault) : aucun mot de passe n'est versionné dans le script.
 3. **Nettoyage machine spécifique** avant capture : `machine-id`, clés SSH (`ssh_host_*`), leases DHCP, logs — déjà fait dans `capture-master.sh`, à vérifier à chaque évolution.
 4. **Tout paramètre dans une variable** : IP du serveur, ports API, seuils disque, noms d'unités. Pas de valeur codée en dur dans un script.
 5. **Traçabilité** : la version est écrite dans `/etc/lyux-release` par l'installateur. La garder alignée avec le tag Git du build.
