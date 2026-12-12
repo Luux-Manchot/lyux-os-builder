@@ -3,6 +3,10 @@
 # ==============================================================================
 
 $VBox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
+$LyuxLabPassword = $env:LYUX_LAB_PASSWORD
+if (-not $LyuxLabPassword) {
+    throw "Definir la variable d'environnement LYUX_LAB_PASSWORD avant de lancer ce script."
+}
 $vmBaseDir = if ($env:USERPROFILE) { "$env:USERPROFILE\VirtualBox VMs" } else { "C:\VirtualBox VMs" }
 if (-not (Test-Path $vmBaseDir)) { New-Item -ItemType Directory -Path $vmBaseDir -Force | Out-Null }
 
@@ -59,7 +63,7 @@ function Configure-LyuXVM {
     & $VBox unattended install $VmName `
         --iso=$IsoFile `
         --user="lyux-admin" `
-        --user-password="LyuxAdmin2026!" `
+        --user-password="$LyuxLabPassword" `
         --country="FR" `
         --time-zone="Europe/Paris" `
         --hostname="$Hostname.lyux.lan" `

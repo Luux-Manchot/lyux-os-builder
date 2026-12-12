@@ -9,6 +9,12 @@ param (
 
 $ErrorActionPreference = "Continue"
 
+$LyuxLabPassword = $env:LYUX_LAB_PASSWORD
+if (-not $LyuxLabPassword) {
+    Write-Host "[ERREUR] Definir LYUX_LAB_PASSWORD (variable d'environnement) avant de lancer ce script." -ForegroundColor Red
+    exit 1
+}
+
 $VBox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 if (-not (Test-Path $VBox)) {
     Write-Host "[ERREUR] VBoxManage.exe introuvable dans C:\Program Files\Oracle\VirtualBox\" -ForegroundColor Red
@@ -113,7 +119,7 @@ $serverVdi = "$vmBaseDir\$serverName\$serverName.vdi"
 & $VBox unattended install $serverName `
     --iso=$IsoPath `
     --user="lyux-admin" `
-    --user-password="LyuxAdmin2026!" `
+    --user-password="$LyuxLabPassword" `
     --country="FR" `
     --time-zone="Europe/Paris" `
     --hostname="server.lyux.lan" `
@@ -160,7 +166,7 @@ foreach ($c in $clientVms) {
     & $VBox unattended install $vmName `
         --iso=$IsoPath `
         --user="lyux-admin" `
-        --user-password="LyuxAdmin2026!" `
+        --user-password="$LyuxLabPassword" `
         --country="FR" `
         --time-zone="Europe/Paris" `
         --hostname="$hostname.lyux.lan" `

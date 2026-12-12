@@ -3,6 +3,10 @@
 # ==============================================================================
 
 $VBox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
+$LyuxLabPassword = $env:LYUX_LAB_PASSWORD
+if (-not $LyuxLabPassword) {
+    throw "Definir la variable d'environnement LYUX_LAB_PASSWORD avant de lancer ce script."
+}
 $candidateIso = Join-Path $PSScriptRoot "..\iso\debian-netinst.iso"
 $IsoPath = if (Test-Path $candidateIso) { (Resolve-Path $candidateIso).Path } else { (Get-ChildItem -Path (Resolve-Path "$PSScriptRoot\..\..") -Filter "*netinst.iso" -Recurse | Select-Object -First 1).FullName }
 
@@ -15,7 +19,7 @@ Write-Host "[*] Configuration automatique de LyuX-Client-Prof..." -ForegroundCol
 & $VBox unattended install "LyuX-Client-Prof" `
     --iso=$IsoPath `
     --user="lyux-admin" `
-    --user-password="LyuxAdmin2026!" `
+    --user-password="$LyuxLabPassword" `
     --country="FR" `
     --time-zone="Europe/Paris" `
     --hostname="b204-prof.lyux.lan" `
@@ -27,7 +31,7 @@ Write-Host "[*] Configuration automatique de LyuX-Client-Eleve..." -ForegroundCo
 & $VBox unattended install "LyuX-Client-Eleve" `
     --iso=$IsoPath `
     --user="lyux-admin" `
-    --user-password="LyuxAdmin2026!" `
+    --user-password="$LyuxLabPassword" `
     --country="FR" `
     --time-zone="Europe/Paris" `
     --hostname="b204-01.lyux.lan" `
