@@ -15,10 +15,6 @@ import re
 
 import xml.etree.ElementTree as ET
 
-from pathlib import Path
-
-import pytest
-
 
 class TestTier3Interactions:
     """Interactions trans-domaines rattachées à os-builder."""

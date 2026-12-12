@@ -13,8 +13,6 @@ Adversarially stress-tests:
    escalate privileges, obtain veyon-master binaries, or access private cryptographic keys.
 """
 
-import os
-
 import sys
 
 import io
@@ -36,8 +34,6 @@ import threading
 import ipaddress
 
 from pathlib import Path
-
-from typing import Dict, List, Any, Optional
 
 import pytest
 

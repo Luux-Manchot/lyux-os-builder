@@ -3,19 +3,13 @@ Tier 2: Boundary & Corner Cases (>=5 test cases per feature covering boundaries,
 empty inputs, invalid formats, extremes across all 24 features).
 """
 
-import os
-
 import re
-
-import csv
 
 import xml.etree.ElementTree as ET
 
 from pathlib import Path
 
 import pytest
-
-import yaml
 
 
 class TestFeature10_KDEPlasmaBoundaries:

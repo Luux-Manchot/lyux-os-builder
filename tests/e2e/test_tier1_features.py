@@ -4,19 +4,9 @@ Chaque test vérifie de manière autoritative les spécifications définies dans
 et ORIGINAL_REQUEST.md sur les fichiers réels, schémas, scripts, configurations et endpoints.
 """
 
-import os
-
 import re
 
-import csv
-
 import xml.etree.ElementTree as ET
-
-from pathlib import Path
-
-import pytest
-
-import yaml
 
 
 class TestFeature10_KDEPlasmaDesktopBase:

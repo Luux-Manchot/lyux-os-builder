@@ -1,8 +1,6 @@
 import sys
-import os
 import csv
 import importlib.util
-import xml.etree.ElementTree as ET
 from pathlib import Path
 import pytest
 import yaml
