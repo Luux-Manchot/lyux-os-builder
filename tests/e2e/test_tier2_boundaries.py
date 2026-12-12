@@ -313,7 +313,7 @@ class TestFeature22_AutomatedLabRunnerBoundaries:
 
     def test_batch_launcher_calls_powershell(self, paths):
         """22.5 Vérifie que le point d'entrée unifié build-all.sh expose les sous-commandes client/server/verify-client"""
-        build_all = paths["root"] / "os-builder" / "lyux-iso-builder" / "build-all.sh"
+        build_all = paths["iso_builder"] / "build-all.sh"
         content = build_all.read_text(encoding="utf-8")
         assert "build-client-iso.sh" in content
         assert "build-server-iso.sh" in content

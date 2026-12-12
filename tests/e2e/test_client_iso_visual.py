@@ -45,7 +45,7 @@ class TestClientISOVisualPayload:
         assert "first-boot.flag" in content
 
     def test_install_profile_prefers_embedded_themes(self, paths):
-        profile = paths["root"] / "os-builder" / "lyux-desktop-profile"
+        profile = paths["root"] / "lyux-desktop-profile"
         script = _read(profile / "install-desktop-profile.sh")
         assert 'SCRIPT_DIR}/themes/${name}' in script
         assert "fetch_theme" in script
@@ -53,7 +53,7 @@ class TestClientISOVisualPayload:
         assert "git clone --depth 1 https://github.com/vinceliuice/Orchis-kde.git /tmp/" not in script
 
     def test_sddm_forces_lyux_theme_and_x11(self, paths):
-        profile = paths["root"] / "os-builder" / "lyux-desktop-profile"
+        profile = paths["root"] / "lyux-desktop-profile"
         sddm = _read(profile / "sddm" / "99-lyux-theme.conf")
         assert "Current=lyux-sddm" in sddm
         assert "DisplayServer=x11" in sddm

@@ -336,12 +336,9 @@ class TestFeature22_AutomatedLabTestRunnerScript:
         ps = paths["lab_vm"] / "scripts" / "lancer-vm-interactive.ps1"
         assert ps.exists()
 
-    def test_root_launchers_exist(self, paths):
-        """22.5 Vérifie que les anciens lanceurs cassés ont été retirés et que build-all.sh existe"""
-        apps = paths["root"] / "lyux-desktop" / "applications"
-        assert not (apps / "Lancer-LyuX.bat").exists()
-        assert not (apps / "lancer-lyux.ps1").exists()
-        assert (paths["root"] / "os-builder" / "lyux-iso-builder" / "build-all.sh").exists()
+    def test_build_all_entrypoint_exists(self, paths):
+        """22.5 Vérifie que le point d'entrée unifié build-all.sh existe"""
+        assert (paths["iso_builder"] / "build-all.sh").exists()
 
 
 class TestFeature23_ComprehensiveE2ETestSuite:
@@ -358,8 +355,8 @@ class TestFeature23_ComprehensiveE2ETestSuite:
         cf = paths["tests_dir"] / "conftest.py"
         assert cf.exists()
         content = cf.read_text(encoding="utf-8")
-        assert "project_root" in content
-        assert "api_client" in content
+        assert "OS_BUILDER_ROOT" in content
+        assert "def paths" in content
 
     def test_e2e_package_structure_present(self, paths):
         """23.3 Vérifie que tests/e2e/__init__.py et tests/e2e/conftest.py sont initialisés"""
