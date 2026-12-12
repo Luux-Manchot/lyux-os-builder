@@ -1,0 +1,13 @@
+[Unit]
+Description=LyuX Client — firstboot (SDDM, SSSD, AZERTY)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=600
+ExecStart=/usr/local/bin/lyux-client-firstboot.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

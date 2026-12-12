@@ -151,6 +151,13 @@ echo "🎨 Embarquement du profil graphique LyuX (SDDM/KDE/lockscreen/Kickoff)..
 mkdir -p "$PROFILE_PAYLOAD"
 cp -r "$REPO_ROOT/os-builder/lyux-desktop-profile/." "$PROFILE_PAYLOAD/"
 mkdir -p "$PROFILE_PAYLOAD/themes"
+
+# Scripts de premier démarrage client + bibliothèque commune (installés par le preseed)
+echo "🔧 Embarquement du firstboot client (SSSD/lab) et de lyux-shlib..."
+mkdir -p "$WORK_DIR/iso_root/lyux-payload/client-scripts" "$WORK_DIR/iso_root/lyux-payload/lib"
+cp -r "$REPO_ROOT/os-builder/lyux-iso-builder/client-scripts/." "$WORK_DIR/iso_root/lyux-payload/client-scripts/"
+cp "$REPO_ROOT/os-builder/lyux-iso-builder/lib/lyux-shlib.sh" "$WORK_DIR/iso_root/lyux-payload/lib/lyux-shlib.sh"
+cp "$REPO_ROOT/os-builder/lyux-iso-builder/verify-client.sh" "$WORK_DIR/iso_root/lyux-payload/verify-client.sh"
 declare -A THEME_PINS=(
     ["Orchis-kde"]="${LYUX_PIN_ORCHIS:-b2a96919eee40264e79db402b915f926436100ad}"
     ["WhiteSur-kde"]="${LYUX_PIN_WHITESUR:-cf4df59ce91004f7ea39358b1b8ff917d5c329f7}"
