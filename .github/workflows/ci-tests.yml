@@ -15,30 +15,23 @@ jobs:
         with:
           path: os-builder
 
-      # Les specs partagees (PROJECT.md, ROADMAP.md, ...) vivent dans le depot
-      # Luux-Manchot/.github. Les tests e2e les lisent depuis <workspace>/.github/docs.
-      - name: Checkout .github (specs partagees)
+      # Les specs partagées (PROJECT.md, TEST_INFRA.md, ...) vivent dans le dépôt
+      # Lyux-Manchot/.github. Les tests e2e les lisent depuis <workspace>/.github/docs.
+      - name: Checkout .github (specs partagées)
         uses: actions/checkout@v4
         with:
-          repository: Luux-Manchot/.github
+          repository: Lyux-Manchot/.github
           ref: main
           path: .github
 
-      # Les tests d'os-builder chargent l'API de lyux-server et des modules de
-      # lyux-desktop : il faut reconstituer l'arborescence monorepo locale.
-      - name: Checkout lyux-server (tests croisés)
+      # Seul dépôt de code partagé autorisé : constante de version, plan réseau,
+      # rôles. Aucun checkout de lyux-server / lyux-desktop.
+      - name: Checkout lyux-contracts (contrats partagés)
         uses: actions/checkout@v4
         with:
-          repository: Luux-Manchot/lyux-server
-          ref: dev
-          path: lyux-server
-
-      - name: Checkout lyux-desktop (tests croisés)
-        uses: actions/checkout@v4
-        with:
-          repository: Luux-Manchot/lyux-desktop
-          ref: dev
-          path: lyux-desktop
+          repository: Lyux-Manchot/lyux-contracts
+          ref: main
+          path: lyux-contracts
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -48,7 +41,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r lyux-server/lyux-server-api/requirements.txt pytest pyyaml cryptography psutil httpx
+          pip install pytest pyyaml cryptography
+          pip install ./lyux-contracts
 
       - name: Run pytest
         env:
