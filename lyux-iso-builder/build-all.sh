@@ -3,7 +3,6 @@
 # Point d'entrée unifié pour la construction et vérification des ISO LyuX.
 # Usage : ./build-all.sh <commande> [args...]
 # Commandes :
-#   iso             Compile l'ISO installateur de base (build-iso.sh)
 #   client          Compile l'ISO Client Debian 13 + KDE + Enrôlement (build-client-iso.sh)
 #   server          Compile l'ISO Serveur Appliance Debian 13 (build-server-iso.sh)
 #   autonomous      Compile l'ISO autonome directe (build-autonomous-iso.sh)
@@ -19,9 +18,6 @@ CMD="${1:-help}"
 shift || true
 
 case "$CMD" in
-    iso)
-        exec bash "$SCRIPT_DIR/build-iso.sh" "$@"
-        ;;
     client)
         exec bash "$SCRIPT_DIR/build-client-iso.sh" "$@"
         ;;
@@ -46,7 +42,7 @@ case "$CMD" in
         bash "$SCRIPT_DIR/verify-client-iso.sh"
         ;;
     help|-h|--help|*)
-        sed -n '2,16p' "$0" | sed 's/^# \?//'
+        sed -n '2,13p' "$0" | sed 's/^# \?//'
         exit 0
         ;;
 esac

@@ -14,6 +14,12 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUTPUT_DIR="$REPO_ROOT/lyux-desktop/build"
 ISO_NAME="lyux-client-autonomous-installer.iso"
 MASTER_SQUASHFS="/opt/lyux/lyux-master.squashfs"
+INSTALLER_SRC="$REPO_ROOT/os-builder/lyux-iso-builder/lyux-installer.sh"
+
+if [[ ! -f "$INSTALLER_SRC" ]]; then
+    echo "ERREUR : installateur introuvable : $INSTALLER_SRC" >&2
+    exit 1
+fi
 
 rm -rf "$ISO_ROOT"
 mkdir -p "$ISO_ROOT/live" "$ISO_ROOT/isolinux" "$ISO_ROOT/boot/grub" "$OUTPUT_DIR"
@@ -35,7 +41,7 @@ ln -f "$MASTER_SQUASHFS" "$ISO_ROOT/live/filesystem.squashfs"
 
 # 3. Embarquement du programme d'installation autonome
 echo "🛠️ Embarquement de l'assistant d'installation LyuX..."
-cp /tmp/lyux-installer.sh "$ISO_ROOT/live/installer.sh"
+cp "$INSTALLER_SRC" "$ISO_ROOT/live/installer.sh"
 chmod 755 "$ISO_ROOT/live/installer.sh"
 
 # 4. Configuration Isolinux pour BIOS (Amorçage direct sans prompt)

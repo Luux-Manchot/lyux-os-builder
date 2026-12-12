@@ -10,6 +10,12 @@ ISO_ROOT="/opt/lyux/iso-build/root"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUTPUT_DIR="$REPO_ROOT/lyux-desktop/build"
 ISO_NAME="lyux-client-autonomous-installer.iso"
+INSTALLER_SRC="$REPO_ROOT/os-builder/lyux-iso-builder/lyux-installer.sh"
+
+if [[ ! -f "$INSTALLER_SRC" ]]; then
+    echo "ERREUR : installateur introuvable : $INSTALLER_SRC" >&2
+    exit 1
+fi
 
 rm -rf "$OVERLAY_DIR"
 mkdir -p "$OVERLAY_DIR/etc/systemd/system/getty@tty1.service.d"
@@ -20,7 +26,7 @@ mkdir -p "$OVERLAY_DIR/root"
 mkdir -p "$OVERLAY_DIR/etc"
 
 # 1. Copie directe de l'installateur dans /usr/local/bin
-cp /tmp/lyux-installer.sh "$OVERLAY_DIR/usr/local/bin/lyux-installer"
+cp "$INSTALLER_SRC" "$OVERLAY_DIR/usr/local/bin/lyux-installer"
 chmod 755 "$OVERLAY_DIR/usr/local/bin/lyux-installer"
 
 # 2. Intégration indispensable de unsquashfs dans le Live
@@ -114,7 +120,7 @@ mksquashfs "$OVERLAY_DIR" "$ISO_ROOT/live/zz-installer.squashfs" -comp zstd -noa
 chmod 644 "$ISO_ROOT/live/zz-installer.squashfs"
 
 # 8. Copie du script d'installation dans l'ISO également
-cp /tmp/lyux-installer.sh "$ISO_ROOT/live/installer.sh"
+cp "$INSTALLER_SRC" "$ISO_ROOT/live/installer.sh"
 chmod 755 "$ISO_ROOT/live/installer.sh"
 
 # Configuration du bootloader : désactivation complète de Plymouth et priorité tty0

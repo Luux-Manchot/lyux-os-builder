@@ -29,8 +29,7 @@ sudo ./build-all.sh all             # Enchaîne client + server + verify-client
 ### Sous-scripts disponibles :
 | Script | Rôle |
 | --- | --- |
-| `build-all.sh` | Point d'entrée unifié (`iso`, `client`, `server`, `autonomous`, `overlay`, `capture-master`, `verify-client`, `all`) |
-| `build-iso.sh` | Compile l'ISO installateur de base |
+| `build-all.sh` | Point d'entrée unifié (`client`, `server`, `autonomous`, `overlay`, `capture-master`, `verify-client`, `all`) |
 | `build-client-iso.sh` | Compile l'ISO Client Debian 13 + KDE Plasma + assistant d'enrôlement |
 | `build-server-iso.sh` | Compile l'ISO Serveur Appliance Debian 13 headless |
 | `build-autonomous-iso.sh` | Compile l'ISO autonome directe (sans serveur PXE) |
@@ -55,11 +54,15 @@ lyux-iso-builder/
 ├── build-all.sh                # Point d'entrée unifié
 ├── build-client-iso.sh         # ISO client Debian 13
 ├── build-server-iso.sh         # ISO serveur appliance Debian 13
-├── build-iso.sh                # ISO installateur de base
 ├── build-autonomous-iso.sh     # ISO autonome
 ├── create-overlay-iso.sh       # Overlay live pour ISO autonome
 ├── capture-master.sh           # Capture image Master
 ├── verify-client-iso.sh        # Validation ISO client
+├── verify-client.sh            # Contrôles VM élève (installé : lyux-verify-client.sh)
+├── verify-server.sh            # Contrôles VM serveur (installé : lyux-verify-server.sh)
+├── lyux-installer.sh           # Assistant d'installation autonome (versionné)
+├── lib/lyux-shlib.sh           # Helpers shell communs (secrets, logs)
+├── client-scripts/             # firstboot client (profil, SSSD, AZERTY)
 ├── preseed/                    # Fichiers de réponses d'installation automatique
 ├── server-scripts/             # Scripts firstboot & bannière (/etc/issue) du serveur
 ├── config/                     # Listes de paquets & hooks
