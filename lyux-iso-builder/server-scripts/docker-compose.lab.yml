@@ -1,0 +1,12 @@
+# Overlay lab VirtualBox — ne pas utiliser hors réseau 192.168.10.0/24.
+services:
+  lyux-api:
+    environment:
+      - LYUX_LDAP_URI=${LYUX_LDAP_URI:-ldaps://192.168.10.1}
+      - LYUX_LDAP_BASE=${LYUX_LDAP_BASE:-dc=lyux,dc=lan}
+      - LYUX_LDAP_BIND_DN=${LYUX_LDAP_BIND_DN:-}
+      - LYUX_LDAP_BIND_PASSWORD=${LYUX_LDAP_BIND_PASSWORD:-}
+      - LYUX_LDAP_CA_CERT=${LYUX_LDAP_CA_CERT:-/usr/local/share/ca-certificates/lyux/lyux-ca.crt}
+    extra_hosts:
+      - "lyux.lan:192.168.10.1"
+      - "server.lyux.lan:192.168.10.1"

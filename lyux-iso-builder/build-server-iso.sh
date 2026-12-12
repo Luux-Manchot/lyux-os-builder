@@ -79,6 +79,13 @@ if [ -f "$REPO_ROOT/lyux-server/VERSION" ]; then
     cp "$REPO_ROOT/lyux-server/VERSION" "$PAYLOAD_DIR/VERSION"
 fi
 cp -r "$REPO_ROOT/os-builder/lyux-iso-builder/server-scripts/." "$PAYLOAD_DIR/server-scripts/"
+find "$PAYLOAD_DIR/server-scripts" -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
+find "$PAYLOAD_DIR/server-scripts" -name '*.pyc' -delete 2>/dev/null || true
+
+# Bibliothèque commune : le preseed l'installe dans /usr/local/lib/lyux/
+mkdir -p "$PAYLOAD_DIR/lib"
+cp "$REPO_ROOT/os-builder/lyux-iso-builder/lib/lyux-shlib.sh" "$PAYLOAD_DIR/lib/lyux-shlib.sh"
+cp "$REPO_ROOT/os-builder/lyux-iso-builder/verify-server.sh" "$PAYLOAD_DIR/server-scripts/lyux-verify-server.sh"
 
 # Inclure le compose GHCR et le script de mise à jour dans le payload
 if [ "${LYUX_USE_GHCR:-true}" = "true" ] && [ -f "$REPO_ROOT/lyux-server/lyux-server-infra/docker-compose.ghcr.yml" ]; then
@@ -93,7 +100,7 @@ if [ -f "$REPO_ROOT/lyux-server/lyux-server-infra/scripts/lyux-update.sh" ]; the
     chmod +x "$PAYLOAD_DIR/server-scripts/lyux-update.sh"
 fi
 
-find "$PAYLOAD_DIR" -type f \( -name '*.sh' -o -name '*.service' -o -name '*.env*' -o -name '*.yml' -o -name '*.conf' \) -exec sed -i 's/\r$//' {} +
+find "$PAYLOAD_DIR" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.service' -o -name '*.env*' -o -name '*.yml' -o -name '*.conf' \) -exec sed -i 's/\r$//' {} +
 find "$PAYLOAD_DIR" -type f -name '*.sh' -exec chmod +x {} +
 
 # 5. Configuration Isolinux (BIOS) & GRUB (UEFI) pour boot automatique

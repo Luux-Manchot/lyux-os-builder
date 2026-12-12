@@ -1,0 +1,17 @@
+[Unit]
+Description=LyuX — pile Docker (API FastAPI + Admin UI :8087)
+After=network-online.target docker.service samba-ad-dc.service
+Wants=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/lyux/lyux-server-infra
+EnvironmentFile=-/opt/lyux/lyux-server-infra/.env
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=LyuX lab — CA et compte bind SSSD (port 8091)
+After=network-online.target samba-ad-dc.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=LYUX_LAB_IP=192.168.10.1
+ExecStart=/usr/bin/python3 /usr/local/lib/lyux/lyux-provision-http.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
